@@ -1,4 +1,4 @@
 {
-  "_comment": "Отдельный файл профилей. role: \"admin\" или \"user\". group_id: \"main\" (группа 11004126) или id доп. группы. subgroup: \"1\", \"2\" или \"all\".",
+  "_comment": "role: \"admin\" или \"user\". group_id: \"main\" (группа 11004126) или id доп. группы. subgroup: \"1\", \"2\" или \"all\".",
   "profiles": []
 }
