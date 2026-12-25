@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Расписание · Моя группа</title>
+    <title>Расписание · 11004126</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -327,10 +327,21 @@
         background: var(--accent);
         border-radius: 2px 2px 0 0;
       }
+      .day-date {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        line-height: 1.1;
+        color: var(--text-2);
+        font-variant-numeric: tabular-nums;
+      }
+      .day-tab.active .day-date {
+        color: var(--accent);
+      }
       .day-count {
         font-family: "JetBrains Mono", monospace;
-        font-size: 10.5px;
-        opacity: 0.75;
+        font-size: 9.5px;
+        line-height: 1.1;
+        opacity: 0.7;
         font-variant-numeric: tabular-nums;
       }
 
@@ -875,7 +886,7 @@
 
     <script id="embedded-schedule" type="application/json">{
   "group": {
-    "group_name": "Моя группа",
+    "group_name": "11004126",
     "semester_label": "1 сем",
     "timezone": "Europe/Minsk",
     "week_mode": "alternating",
@@ -1633,7 +1644,7 @@
   "groups": [
     {
       "id": "main",
-      "name": "Моя группа",
+      "name": "11004126",
       "subjects": [
         {
           "name": "Математика",
@@ -2313,7 +2324,10 @@
         }
       ]
     }
-  ],
+  ]
+}</script>
+    <script id="embedded-profiles" type="application/json">{
+  "_comment": "Отдельный файл профилей. role: \"admin\" (права на /admin) или \"user\". group_id: \"main\" (группа 11004126) или id доп. группы. subgroup: \"1\", \"2\" или \"all\".",
   "profiles": []
 }</script>
     <script>
@@ -2417,11 +2431,19 @@
         }
 
         let cfg = JSON.parse(document.getElementById("embedded-schedule").textContent || "{}");
+        let profilesData = (function () {
+          try {
+            const raw = JSON.parse(document.getElementById("embedded-profiles").textContent || "{}");
+            if (Array.isArray(raw)) return raw;
+            if (raw && Array.isArray(raw.profiles)) return raw.profiles;
+          } catch (_) {}
+          return [];
+        })();
 
         function getAllGroups() {
           const mainGroup = {
             id: "main",
-            name: (cfg.group && cfg.group.group_name) || "Моя группа",
+            name: (cfg.group && cfg.group.group_name) || "11004126",
             subjects: cfg.subjects || [],
             lessons: cfg.lessons || [],
           };
@@ -2433,8 +2455,11 @@
         }
 
         function findProfile() {
-          if (!tgUserId || !Array.isArray(cfg.profiles)) return null;
-          return cfg.profiles.find(function (p) { return String(p.id).trim() === tgUserId; }) || null;
+          if (!tgUserId) return null;
+          const list = profilesData.length > 0
+            ? profilesData
+            : (Array.isArray(cfg.profiles) ? cfg.profiles : []);
+          return list.find(function (p) { return String(p.id).trim() === tgUserId; }) || null;
         }
 
         function initUserSelection() {
@@ -2624,24 +2649,57 @@
           }
         }
 
+        function getMondayOf(d) {
+          const copy = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+          const offset = (copy.getDay() + 6) % 7;
+          copy.setDate(copy.getDate() - offset);
+          return copy;
+        }
+
+        function formatDDMM(d) {
+          return String(d.getDate()).padStart(2, "0") + "." + String(d.getMonth() + 1).padStart(2, "0");
+        }
+
+        function getDisplayedMonday() {
+          if (selectedDate) {
+            const p = selectedDate.split("-").map(Number);
+            if (p[0] && p[1] && p[2]) return getMondayOf(new Date(p[0], p[1] - 1, p[2]));
+          }
+          const baseMon = getMondayOf(now);
+          if (cfg.group && cfg.group.week_mode === "alternating") {
+            const baseParity = getWeekKind(dateToIso(baseMon), cfg.group.anchor_monday_iso);
+            if (baseParity !== selectedWeek) {
+              baseMon.setDate(baseMon.getDate() + 7);
+            }
+          }
+          return baseMon;
+        }
+
         function renderDayTabs() {
           const nav = document.getElementById("dayTabs");
           nav.textContent = "";
-          DAY_IDS.slice(0, 6).forEach(function (dayId) {
+          const weekMon = getDisplayedMonday();
+          DAY_IDS.slice(0, 6).forEach(function (dayId, idx) {
+            const cellDate = new Date(weekMon.getFullYear(), weekMon.getMonth(), weekMon.getDate() + idx);
+            const cellIso = dateToIso(cellDate);
             const count = filteredLessons(dayId, selectedWeek, selectedSub).length;
             const btn = document.createElement("button");
             btn.type = "button";
             btn.className = "day-tab" + (dayId === selectedDay ? " active" : "");
             const lbl = document.createElement("span");
             lbl.textContent = DAY_SHORT[dayId];
+            const dt = document.createElement("span");
+            dt.className = "day-date";
+            dt.textContent = formatDDMM(cellDate);
             const cnt = document.createElement("span");
             cnt.className = "day-count";
-            cnt.textContent = String(count);
+            cnt.textContent = String(count) + " п.";
             btn.appendChild(lbl);
+            btn.appendChild(dt);
             btn.appendChild(cnt);
             btn.addEventListener("click", function () {
               selectedDay = dayId;
-              selectedDate = "";
+              selectedDate = cellIso;
               renderAll();
             });
             nav.appendChild(btn);
@@ -2948,9 +3006,10 @@
           const name = (prof && prof.name) || (tgUser && tgUser.first_name) || "Профиль студента";
           titleEl.textContent = name;
           if (prof) {
-            metaEl.textContent = "Telegram ID " + tgUserId + " · профиль найден";
+            const roleLabel = String(prof.role || "user").toLowerCase() === "admin" ? "Админ" : "Пользователь";
+            metaEl.textContent = "Telegram ID " + tgUserId + " · " + roleLabel;
           } else if (tgUserId) {
-            metaEl.textContent = "Telegram ID " + tgUserId + " · ручной выбор";
+            metaEl.textContent = "Telegram ID " + tgUserId + " · Пользователь (ручной выбор)";
           } else {
             metaEl.textContent = "Выбор сохраняется на этом устройстве";
           }
@@ -3117,21 +3176,27 @@
         renderAll();
 
         if (window.location.protocol === "https:" || window.location.protocol === "http:") {
-          fetch("./schedule.json", { cache: "no-store" })
-            .then(function (r) { return r.ok ? r.json() : null; })
-            .then(function (fresh) {
-              if (fresh && fresh.group && Array.isArray(fresh.lessons)) {
-                cfg = fresh;
-                const sel = initUserSelection();
-                selectedGroupId = sel.groupId;
-                selectedSub = sel.subgroup;
-                selectedWeek = selectedDate
-                  ? getWeekKind(selectedDate, cfg.group.anchor_monday_iso)
-                  : selectedWeek;
-                renderAll();
-              }
-            })
-            .catch(function () {});
+          Promise.all([
+            fetch("./schedule.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+            fetch("./profiles.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+          ]).then(function (results) {
+            const freshCfg = results[0];
+            const freshProf = results[1];
+            if (freshProf) {
+              if (Array.isArray(freshProf)) profilesData = freshProf;
+              else if (Array.isArray(freshProf.profiles)) profilesData = freshProf.profiles;
+            }
+            if (freshCfg && freshCfg.group && Array.isArray(freshCfg.lessons)) {
+              cfg = freshCfg;
+            }
+            const sel = initUserSelection();
+            selectedGroupId = sel.groupId;
+            selectedSub = sel.subgroup;
+            selectedWeek = selectedDate
+              ? getWeekKind(selectedDate, cfg.group.anchor_monday_iso)
+              : selectedWeek;
+            renderAll();
+          });
         }
       })();
     </script>

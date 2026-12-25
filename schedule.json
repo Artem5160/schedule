@@ -1,6 +1,6 @@
 {
   "group": {
-    "group_name": "Моя группа",
+    "group_name": "11004126",
     "semester_label": "1 сем",
     "timezone": "Europe/Minsk",
     "week_mode": "alternating",
@@ -758,7 +758,7 @@
   "groups": [
     {
       "id": "main",
-      "name": "Моя группа",
+      "name": "11004126",
       "subjects": [
         {
           "name": "Математика",
@@ -1438,6 +1438,5 @@
         }
       ]
     }
-  ],
-  "profiles": []
+  ]
 }
