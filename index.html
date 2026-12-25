@@ -816,7 +816,10 @@
         <div class="form-card">
           <div>
             <div id="profileTitle" style="font-family:'Manrope',sans-serif;font-size:16px;font-weight:700">Профиль студента</div>
-            <div id="profileMeta" class="profile-meta"></div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px">
+              <div id="profileMeta" class="profile-meta" style="margin-top:0"></div>
+              <button id="copyIdBtn" type="button" class="text-action hidden">Копировать ID</button>
+            </div>
           </div>
           <div>
             <label class="field-label" for="profileGroupSelect">Моя группа</label>
@@ -921,48 +924,7 @@
     "show_week_badge_in_header": true,
     "template_style": "detailed"
   },
-  "commands": [
-    {
-      "command": "start",
-      "description": "Открыть главное меню"
-    },
-    {
-      "command": "today",
-      "description": "Расписание на сегодня"
-    },
-    {
-      "command": "tomorrow",
-      "description": "Расписание на завтра"
-    },
-    {
-      "command": "next",
-      "description": "Ближайшее занятие"
-    },
-    {
-      "command": "week",
-      "description": "Расписание на всю неделю"
-    },
-    {
-      "command": "teachers",
-      "description": "Список предметов и преподавателей"
-    },
-    {
-      "command": "subgroup",
-      "description": "Выбрать подгруппу"
-    },
-    {
-      "command": "admin",
-      "description": "Редактировать расписание (только админ)"
-    },
-    {
-      "command": "myid",
-      "description": "Узнать свой Telegram ID"
-    },
-    {
-      "command": "help",
-      "description": "Справка и список команд"
-    }
-  ],
+  "commands": [],
   "subjects": [
     {
       "name": "Математика",
@@ -2327,7 +2289,7 @@
   ]
 }</script>
     <script id="embedded-profiles" type="application/json">{
-  "_comment": "Отдельный файл профилей. role: \"admin\" (права на /admin) или \"user\". group_id: \"main\" (группа 11004126) или id доп. группы. subgroup: \"1\", \"2\" или \"all\".",
+  "_comment": "Отдельный файл профилей. role: \"admin\" или \"user\". group_id: \"main\" (группа 11004126) или id доп. группы. subgroup: \"1\", \"2\" или \"all\".",
   "profiles": []
 }</script>
     <script>
@@ -3007,12 +2969,13 @@
           titleEl.textContent = name;
           if (prof) {
             const roleLabel = String(prof.role || "user").toLowerCase() === "admin" ? "Админ" : "Пользователь";
-            metaEl.textContent = "Telegram ID " + tgUserId + " · " + roleLabel;
+            metaEl.textContent = "ID " + tgUserId + " · " + roleLabel;
           } else if (tgUserId) {
-            metaEl.textContent = "Telegram ID " + tgUserId + " · Пользователь (ручной выбор)";
+            metaEl.textContent = "ID " + tgUserId + " · Пользователь";
           } else {
             metaEl.textContent = "Выбор сохраняется на этом устройстве";
           }
+          document.getElementById("copyIdBtn").classList.toggle("hidden", !tgUserId);
 
           const gSelect = document.getElementById("profileGroupSelect");
           gSelect.textContent = "";
@@ -3156,6 +3119,17 @@
           selectedSub = e.target.value;
           safeSet(K_SUB, selectedSub);
           renderAll();
+        });
+
+        document.getElementById("copyIdBtn").addEventListener("click", function () {
+          if (!tgUserId) return;
+          const btn = document.getElementById("copyIdBtn");
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(tgUserId).then(function () {
+              btn.textContent = "Скопировано";
+              setTimeout(function () { btn.textContent = "Копировать ID"; }, 1600);
+            }).catch(function () {});
+          }
         });
 
         document.getElementById("resetToProfileBtn").addEventListener("click", function () {

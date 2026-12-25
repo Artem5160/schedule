@@ -35,48 +35,7 @@
     "show_week_badge_in_header": true,
     "template_style": "detailed"
   },
-  "commands": [
-    {
-      "command": "start",
-      "description": "Открыть главное меню"
-    },
-    {
-      "command": "today",
-      "description": "Расписание на сегодня"
-    },
-    {
-      "command": "tomorrow",
-      "description": "Расписание на завтра"
-    },
-    {
-      "command": "next",
-      "description": "Ближайшее занятие"
-    },
-    {
-      "command": "week",
-      "description": "Расписание на всю неделю"
-    },
-    {
-      "command": "teachers",
-      "description": "Список предметов и преподавателей"
-    },
-    {
-      "command": "subgroup",
-      "description": "Выбрать подгруппу"
-    },
-    {
-      "command": "admin",
-      "description": "Редактировать расписание (только админ)"
-    },
-    {
-      "command": "myid",
-      "description": "Узнать свой Telegram ID"
-    },
-    {
-      "command": "help",
-      "description": "Справка и список команд"
-    }
-  ],
+  "commands": [],
   "subjects": [
     {
       "name": "Математика",
