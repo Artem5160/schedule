@@ -1,0 +1,3139 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Расписание · Моя группа</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #f5f7fa;
+        --surface: #ffffff;
+        --surface-2: #f2f4f7;
+        --border: #e4e7ec;
+        --border-subtle: #eaecf0;
+        --text: #101828;
+        --text-2: #475467;
+        --text-3: #667085;
+        --accent: #2563eb;
+        --accent-hover: #1d4ed8;
+        --accent-soft: #eff4ff;
+        --note-bg: #fff7ed;
+        --note-text: #9a3412;
+        --note-border: #fed7aa;
+        --danger: #dc2626;
+        --type-lecture: #1d4ed8;
+        --type-practice: #b45309;
+        --type-lab: #0f766e;
+        --type-oiz: #c2410c;
+        --type-other: #475467;
+        --grade-high: #15803d;
+        --grade-mid: #b45309;
+        --grade-low: #dc2626;
+        --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.04);
+      }
+
+      html.dark {
+        --bg: #0d1117;
+        --surface: #161b22;
+        --surface-2: #222a36;
+        --border: #242c37;
+        --border-subtle: #202732;
+        --text: #eef2f6;
+        --text-2: #cbd5e1;
+        --text-3: #8b99ab;
+        --accent: #3b82f6;
+        --accent-hover: #2563eb;
+        --accent-soft: rgba(59, 130, 246, 0.14);
+        --note-bg: rgba(245, 158, 11, 0.12);
+        --note-text: #fcd34d;
+        --note-border: rgba(245, 158, 11, 0.28);
+        --danger: #f87171;
+        --type-lecture: #60a5fa;
+        --type-practice: #fbbf24;
+        --type-lab: #5eead4;
+        --type-oiz: #fdba74;
+        --type-other: #94a3b8;
+        --grade-high: #4ade80;
+        --grade-mid: #fbbf24;
+        --grade-low: #f87171;
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      }
+
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      html, body {
+        margin: 0;
+        padding: 0;
+        min-height: 100%;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Golos Text", system-ui, -apple-system, sans-serif;
+        font-size: 14px;
+        line-height: 1.45;
+      }
+
+      .app {
+        max-width: 560px;
+        margin: 0 auto;
+        padding: 12px 14px calc(78px + env(safe-area-inset-bottom));
+      }
+
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 4px 2px 14px;
+      }
+
+      .title-wrap { min-width: 0; }
+
+      .group-title {
+        margin: 0;
+        font-family: "Manrope", system-ui, sans-serif;
+        font-size: 20px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.15;
+        color: var(--text);
+      }
+
+      .group-sub {
+        margin-top: 3px;
+        font-size: 12px;
+        color: var(--text-3);
+      }
+
+      .icon-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text-2);
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+
+      .icon-btn:hover { background: var(--surface-2); color: var(--text); }
+
+      /* Next card */
+      .next-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 11px 14px;
+        margin-bottom: 12px;
+        border-radius: 12px;
+        background: var(--accent-soft);
+        border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+      }
+
+      .next-left { min-width: 0; }
+      .next-kicker {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+      .next-title {
+        margin-top: 2px;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .next-meta {
+        margin-top: 1px;
+        font-size: 12px;
+        color: var(--text-3);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .next-time {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--accent);
+        text-align: right;
+        flex-shrink: 0;
+      }
+      .next-time small {
+        display: block;
+        margin-top: 2px;
+        font-family: "Golos Text", sans-serif;
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--text-3);
+      }
+
+      /* Controls */
+      .controls {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+
+      .segmented {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px;
+        padding: 3px;
+        border-radius: 10px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+      }
+
+      .seg-btn {
+        border: 0;
+        border-radius: 7px;
+        padding: 8px 10px;
+        background: transparent;
+        color: var(--text-3);
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .seg-btn.active { background: var(--accent); color: #fff; }
+
+      .quick-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .chip-btn {
+        height: 34px;
+        padding: 0 12px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text-2);
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+      .chip-btn.active {
+        border-color: var(--accent);
+        color: var(--accent);
+        background: var(--accent-soft);
+      }
+
+      .date-input, .input, .select, .textarea {
+        height: 36px;
+        padding: 0 10px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        font-family: inherit;
+        font-size: 13px;
+        outline: none;
+      }
+      .date-input {
+        height: 34px;
+        margin-left: auto;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 12px;
+      }
+      .textarea {
+        height: auto;
+        min-height: 68px;
+        padding: 8px 10px;
+        resize: vertical;
+        width: 100%;
+      }
+      .date-input:focus, .input:focus, .select:focus, .textarea:focus {
+        border-color: var(--accent);
+      }
+
+      .sub-row {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        padding: 2px;
+        border-radius: 8px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        align-self: flex-start;
+      }
+      .sub-btn {
+        border: 0;
+        border-radius: 6px;
+        padding: 5px 10px;
+        background: transparent;
+        color: var(--text-3);
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+      .sub-btn.active {
+        background: var(--surface-2);
+        color: var(--text);
+        font-weight: 600;
+      }
+
+      /* Day tabs */
+      .day-tabs {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 12px;
+      }
+      .day-tab {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        padding: 8px 2px 10px;
+        border: 0;
+        background: transparent;
+        color: var(--text-3);
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+      .day-tab.active { color: var(--accent); font-weight: 700; }
+      .day-tab.active::after {
+        content: "";
+        position: absolute;
+        left: 8px; right: 8px; bottom: -1px;
+        height: 2px;
+        background: var(--accent);
+        border-radius: 2px 2px 0 0;
+      }
+      .day-count {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10.5px;
+        opacity: 0.75;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Surfaces & rows */
+      .surface {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: var(--shadow-sm);
+      }
+
+      .lesson-row {
+        display: grid;
+        grid-template-columns: 56px minmax(0, 1fr);
+        gap: 14px;
+        padding: 13px 14px;
+        border-top: 1px solid var(--border-subtle);
+      }
+      .lesson-row:first-child { border-top: 0; }
+
+      .time-col {
+        font-family: "JetBrains Mono", monospace;
+        font-variant-numeric: tabular-nums;
+      }
+      .time-start { font-size: 13.5px; font-weight: 600; color: var(--text); line-height: 1.25; }
+      .time-end { margin-top: 2px; font-size: 12px; color: var(--text-3); line-height: 1.2; }
+
+      .lesson-body { min-width: 0; }
+      .lesson-top {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .lesson-title-wrap {
+        display: flex;
+        align-items: baseline;
+        gap: 7px;
+        min-width: 0;
+        flex-wrap: wrap;
+      }
+      .lesson-title { font-size: 15px; font-weight: 600; color: var(--text); line-height: 1.3; }
+      .avg-inline {
+        border: 0;
+        padding: 1px 6px;
+        border-radius: 6px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        font-weight: 600;
+        background: var(--surface-2);
+        cursor: pointer;
+      }
+      .lesson-type {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+      .lesson-meta {
+        margin-top: 5px;
+        font-size: 12.5px;
+        color: var(--text-3);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 3px 10px;
+      }
+      .lesson-sub { color: var(--accent); font-weight: 500; }
+
+      .lesson-note {
+        margin-top: 7px;
+        padding: 6px 9px;
+        border-radius: 8px;
+        background: var(--note-bg);
+        border: 1px solid var(--note-border);
+        color: var(--note-text);
+        font-size: 12px;
+        line-height: 1.35;
+      }
+
+      .lesson-actions {
+        margin-top: 7px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .text-action {
+        border: 0;
+        padding: 0;
+        background: transparent;
+        color: var(--text-3);
+        font-family: inherit;
+        font-size: 11.5px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+      .text-action:hover { color: var(--accent); }
+
+      .empty-state {
+        padding: 32px 20px;
+        text-align: center;
+        color: var(--text-3);
+        font-size: 13.5px;
+      }
+
+      /* Grades summary */
+      .summary-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 16px;
+        margin-bottom: 12px;
+        border-radius: 12px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+      }
+      .summary-val {
+        font-family: "Manrope", sans-serif;
+        font-size: 28px;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.02em;
+        line-height: 1;
+      }
+      .summary-label { font-size: 12px; color: var(--text-3); margin-top: 3px; }
+
+      .grade-row {
+        padding: 12px 14px;
+        border-top: 1px solid var(--border-subtle);
+      }
+      .grade-row:first-child { border-top: 0; }
+      .grade-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .grade-subj { font-size: 14px; font-weight: 600; color: var(--text); }
+      .grade-teacher { font-size: 11.5px; color: var(--text-3); margin-top: 1px; }
+      .grade-right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+      .grade-avg {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 14px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+      .plus-btn {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface-2);
+        color: var(--text);
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 1;
+        cursor: pointer;
+      }
+      .plus-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+      .grade-list {
+        margin-top: 8px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .grade-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 7px;
+        border-radius: 7px;
+        background: var(--surface-2);
+        font-family: "JetBrains Mono", monospace;
+        font-size: 12px;
+        font-weight: 600;
+        border: 0;
+        color: var(--text);
+        cursor: pointer;
+      }
+      .grade-chip span { color: var(--text-3); font-size: 11px; }
+
+      /* Notes */
+      .form-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 13px 14px;
+        margin-bottom: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .form-grid {
+        display: grid;
+        grid-template-columns: 140px minmax(0, 1fr);
+        gap: 8px;
+      }
+      .primary-btn {
+        height: 36px;
+        padding: 0 14px;
+        border: 0;
+        border-radius: 8px;
+        background: var(--accent);
+        color: #fff;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .primary-btn:hover { background: var(--accent-hover); }
+      .secondary-btn {
+        height: 34px;
+        padding: 0 12px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--surface);
+        color: var(--text-2);
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+
+      .note-row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 12px 14px;
+        border-top: 1px solid var(--border-subtle);
+      }
+      .note-row:first-child { border-top: 0; }
+      .note-row.past { opacity: 0.58; }
+      .note-date {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: var(--accent);
+      }
+      .note-subj { font-size: 13.5px; font-weight: 600; color: var(--text); margin-top: 1px; }
+      .note-text { font-size: 12.5px; color: var(--text-2); margin-top: 2px; }
+      .del-btn {
+        border: 0;
+        background: transparent;
+        color: var(--text-3);
+        font-size: 12px;
+        padding: 4px 6px;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      .del-btn:hover { color: var(--danger); background: var(--surface-2); }
+
+      /* Profile */
+      .field-label {
+        font-size: 11.5px;
+        font-weight: 600;
+        color: var(--text-3);
+        margin-bottom: 4px;
+        display: block;
+      }
+      .profile-meta {
+        font-size: 12px;
+        color: var(--text-3);
+        margin-top: 2px;
+      }
+      .section-heading {
+        font-family: "Manrope", sans-serif;
+        font-size: 14px;
+        font-weight: 700;
+        margin: 16px 2px 8px;
+        color: var(--text);
+      }
+      .teacher-row {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 11px 14px;
+        border-top: 1px solid var(--border-subtle);
+      }
+      .teacher-row:first-child { border-top: 0; }
+      .teacher-subj { font-size: 13.5px; font-weight: 600; color: var(--text); }
+      .teacher-name { font-size: 12px; color: var(--text-3); }
+      .hint {
+        margin: 12px 2px 0;
+        font-size: 11.5px;
+        color: var(--text-3);
+        line-height: 1.45;
+      }
+
+      /* Bottom nav */
+      .bottom-nav {
+        position: fixed;
+        left: 0; right: 0; bottom: 0;
+        background: var(--surface);
+        border-top: 1px solid var(--border);
+        padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+        display: flex;
+        justify-content: center;
+      }
+      .bottom-inner {
+        width: 100%;
+        max-width: 560px;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 4px;
+      }
+      .nav-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        height: 46px;
+        border-radius: 10px;
+        border: 0;
+        background: transparent;
+        color: var(--text-3);
+        font-family: inherit;
+        font-size: 10.5px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .nav-btn.active { background: var(--accent-soft); color: var(--accent); }
+
+      /* Modal */
+      .modal-bg {
+        position: fixed;
+        inset: 0;
+        z-index: 40;
+        background: rgba(15, 23, 42, 0.55);
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        padding: 12px;
+      }
+      .modal {
+        width: 100%;
+        max-width: 440px;
+        border-radius: 16px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        padding: 16px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      }
+      .modal-title {
+        font-family: "Manrope", sans-serif;
+        font-size: 16px;
+        font-weight: 700;
+        margin: 0 0 4px;
+      }
+      .modal-sub {
+        font-size: 12.5px;
+        color: var(--text-3);
+        margin: 0 0 12px;
+      }
+      .keypad {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .key-btn {
+        height: 44px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--surface-2);
+        color: var(--text);
+        font-family: "JetBrains Mono", monospace;
+        font-size: 16px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .key-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+      .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+      .hidden { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <header class="header">
+        <div class="title-wrap">
+          <h1 id="groupTitle" class="group-title">Расписание</h1>
+          <div id="groupSub" class="group-sub"></div>
+        </div>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Сменить тему">
+          <svg id="iconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg id="iconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="hidden">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </header>
+
+      <!-- Пары -->
+      <section id="viewSchedule">
+        <div id="nextCard" class="next-card hidden">
+          <div class="next-left">
+            <div id="nextKicker" class="next-kicker"></div>
+            <div id="nextTitle" class="next-title"></div>
+            <div id="nextMeta" class="next-meta"></div>
+          </div>
+          <div class="next-time">
+            <span id="nextTimeRange"></span>
+            <small id="nextSubLabel"></small>
+          </div>
+        </div>
+
+        <div class="controls">
+          <div id="weekSwitch" class="segmented">
+            <button type="button" class="seg-btn" data-week="odd"></button>
+            <button type="button" class="seg-btn" data-week="even"></button>
+          </div>
+
+          <div class="quick-row">
+            <button id="btnToday" type="button" class="chip-btn">Сегодня</button>
+            <button id="btnTomorrow" type="button" class="chip-btn">Завтра</button>
+            <input id="datePicker" type="date" class="date-input" aria-label="Выбрать дату" />
+          </div>
+
+          <div id="subgroupBar" class="sub-row hidden">
+            <button type="button" class="sub-btn" data-sub="all">Все</button>
+            <button type="button" class="sub-btn" data-sub="1"></button>
+            <button type="button" class="sub-btn" data-sub="2"></button>
+          </div>
+        </div>
+
+        <nav id="dayTabs" class="day-tabs" aria-label="Дни недели"></nav>
+        <section id="lessonsList" class="surface"></section>
+      </section>
+
+      <!-- Оценки -->
+      <section id="viewGrades" class="hidden">
+        <div class="summary-card">
+          <div>
+            <div id="overallAvg" class="summary-val">—</div>
+            <div class="summary-label">Общий средний балл</div>
+          </div>
+          <div style="text-align:right">
+            <div id="totalGradesCount" style="font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:700">0</div>
+            <div class="summary-label">оценок</div>
+          </div>
+        </div>
+        <section id="gradesList" class="surface"></section>
+        <p class="hint">Нажми «+» рядом с предметом, чтобы поставить оценку (1–10). Нажми на оценку, чтобы удалить. Всё хранится локально у тебя.</p>
+      </section>
+
+      <!-- Заметки -->
+      <section id="viewNotes" class="hidden">
+        <div class="form-card">
+          <div class="form-grid">
+            <input id="noteDateInput" type="date" class="input" aria-label="Дата заметки" />
+            <select id="noteSubjectSelect" class="select" aria-label="Предмет"></select>
+          </div>
+          <textarea id="noteTextInput" class="textarea" placeholder="Например: контрольная работа, принести чертёж…"></textarea>
+          <button id="addNoteBtn" type="button" class="primary-btn">Сохранить заметку</button>
+        </div>
+        <section id="notesList" class="surface"></section>
+      </section>
+
+      <!-- Профиль -->
+      <section id="viewProfile" class="hidden">
+        <div class="form-card">
+          <div>
+            <div id="profileTitle" style="font-family:'Manrope',sans-serif;font-size:16px;font-weight:700">Профиль студента</div>
+            <div id="profileMeta" class="profile-meta"></div>
+          </div>
+          <div>
+            <label class="field-label" for="profileGroupSelect">Моя группа</label>
+            <select id="profileGroupSelect" class="select" style="width:100%"></select>
+          </div>
+          <div>
+            <label class="field-label" for="profileSubSelect">Моя подгруппа</label>
+            <select id="profileSubSelect" class="select" style="width:100%"></select>
+          </div>
+          <button id="resetToProfileBtn" type="button" class="secondary-btn hidden">Сбросить к моему профилю по ID</button>
+        </div>
+
+        <h2 class="section-heading">Преподаватели группы</h2>
+        <section id="teachersList" class="surface"></section>
+        <p class="hint">Выбор группы, подгруппы, оценки и заметки сохраняются на этом устройстве и не видны другим участникам.</p>
+      </section>
+    </main>
+
+    <!-- Bottom navigation -->
+    <nav class="bottom-nav" aria-label="Разделы">
+      <div class="bottom-inner">
+        <button id="navSchedule" type="button" class="nav-btn active">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+          Пары
+        </button>
+        <button id="navGrades" type="button" class="nav-btn">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+          </svg>
+          Оценки
+        </button>
+        <button id="navNotes" type="button" class="nav-btn">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="8" y1="13" x2="16" y2="13"></line>
+            <line x1="8" y1="17" x2="13" y2="17"></line>
+          </svg>
+          Заметки
+        </button>
+        <button id="navProfile" type="button" class="nav-btn">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          Профиль
+        </button>
+      </div>
+    </nav>
+
+    <!-- Grade keypad modal -->
+    <div id="gradeModal" class="modal-bg hidden">
+      <div class="modal">
+        <h3 id="gradeModalTitle" class="modal-title">Добавить оценку</h3>
+        <p class="modal-sub">Выбери балл от 1 до 10</p>
+        <div id="gradeKeypad" class="keypad"></div>
+        <div class="modal-actions">
+          <button id="gradeModalCancel" type="button" class="secondary-btn">Закрыть</button>
+        </div>
+      </div>
+    </div>
+
+    <script id="embedded-schedule" type="application/json">{
+  "group": {
+    "group_name": "Моя группа",
+    "semester_label": "1 сем",
+    "timezone": "Europe/Minsk",
+    "week_mode": "alternating",
+    "week_odd_label": "1 неделя",
+    "week_even_label": "2 неделя",
+    "anchor_monday_iso": "2026-10-05",
+    "use_subgroups": true,
+    "subgroup_names": {
+      "1": "Подгруппа 1",
+      "2": "Подгруппа 2"
+    },
+    "welcome_message": "Привет! Я бот расписания группы \u003cb\u003e{group}\u003c/b\u003e ({semester}).\nИспользуй кнопки ниже или команды /today, /tomorrow, /week, /next и /teachers.\nМенять расписание и преподавателей может только администратор (/admin).",
+    "empty_day_message": "Занятий на этот день нет."
+  },
+  "reply_menu": {
+    "enabled": true,
+    "today_label": "Сегодня",
+    "tomorrow_label": "Завтра",
+    "week_label": "Вся неделя",
+    "next_label": "Ближайшая пара",
+    "teachers_label": "Преподаватели",
+    "subgroup_label": "Подгруппа",
+    "help_label": "Помощь"
+  },
+  "display": {
+    "show_slot_number": true,
+    "show_lesson_type": true,
+    "show_teacher": true,
+    "show_room": true,
+    "show_note": true,
+    "show_online_link": true,
+    "show_week_badge_in_header": true,
+    "template_style": "detailed"
+  },
+  "commands": [
+    {
+      "command": "start",
+      "description": "Открыть главное меню"
+    },
+    {
+      "command": "today",
+      "description": "Расписание на сегодня"
+    },
+    {
+      "command": "tomorrow",
+      "description": "Расписание на завтра"
+    },
+    {
+      "command": "next",
+      "description": "Ближайшее занятие"
+    },
+    {
+      "command": "week",
+      "description": "Расписание на всю неделю"
+    },
+    {
+      "command": "teachers",
+      "description": "Список предметов и преподавателей"
+    },
+    {
+      "command": "subgroup",
+      "description": "Выбрать подгруппу"
+    },
+    {
+      "command": "admin",
+      "description": "Редактировать расписание (только админ)"
+    },
+    {
+      "command": "myid",
+      "description": "Узнать свой Telegram ID"
+    },
+    {
+      "command": "help",
+      "description": "Справка и список команд"
+    }
+  ],
+  "subjects": [
+    {
+      "name": "Математика",
+      "teacher": "доц. Ерошевская Е.Л, пр. Мелянюк М.А"
+    },
+    {
+      "name": "Физика",
+      "teacher": "доц. Юркевич Н.П"
+    },
+    {
+      "name": "Химия",
+      "teacher": "доц. Малышкина Ю.С"
+    },
+    {
+      "name": "Информатика",
+      "teacher": "ст.пр. Пехота Е.А"
+    },
+    {
+      "name": "Английский язык",
+      "teacher": "ст.пр. Сугакова Е.П, ст.пр. Фомичёва Т.П"
+    },
+    {
+      "name": "Начертательная геометрия и инженерная графика",
+      "teacher": "ст.пр. Телеш Е.А"
+    },
+    {
+      "name": "История белорусской государственности",
+      "teacher": "доц. Щавлинский Н.Б"
+    },
+    {
+      "name": "Введение в инженерное образование",
+      "teacher": "доц. Пехота А.Н"
+    },
+    {
+      "name": "Коррупция и ее общественная опасность",
+      "teacher": "ст.пр. Климко М.К"
+    },
+    {
+      "name": "Физическая культура",
+      "teacher": "ст.пр. Кривчик Н.А, ст.пр. Клундук В.В"
+    },
+    {
+      "name": "Кураторский / информационный час",
+      "teacher": "ст.пр. Золотарёва И."
+    }
+  ],
+  "lessons": [
+    {
+      "id": "w1-mon-1",
+      "day": "mon",
+      "week": "odd",
+      "subgroup": "all",
+      "slot_number": 1,
+      "start": "12:00",
+      "end": "13:35",
+      "subject": "Физическая культура",
+      "type": "other",
+      "room": "",
+      "teacher": "ст.пр. Кривчик Н.А, ст.пр. Клундук В.В",
+      "note": "",
+      "online_url": ""
+    },
+    {
+      "id": "w1-mon-2",
+      "day": "mon",
+      "week": "odd",
+      "subgroup": "all",
+      "slot_number": 2,
+      "start": "13:55",
+      "end": "15:30",
+      "subject": "Математика",
+      "type": "practice",
+      "room": "Корпус 8, ауд. 424",
+      "teacher": "пр. Мелянюк М.А",
+      "note": "",
+      "online_url": ""
+    },
+    {
+      "id": "w1-mon-3-s1",
+      "day": "mon",
+      "week": "odd",
+      "subgroup": "1",
+      "slot_number": 3,
+      "start": "15:40",
+      "end": "17:15",
+      "subject": "Химия",
+      "type": "lab",
+      "room": "Корпус 11, ауд. 514",
+      "teacher": "доц. Малышкина Ю.С",
+      "note": "",
+      "online_url": ""
+    },
+    {
+      "id": "w1-mon-3-s2",
+      "day": "mon",
+      "week": "odd",
+      "subgroup": "2",
+      "slot_number": 3,
+      "start": "15:40",
+      "end": "17:15",
+      "subject": "Информатика",
+      "type": "lab",
+      "room": "Корпус 21, ауд. 506",
+      "teacher": "ст.пр. Пехота Е.А",
+      "note": "",
+      "online_url": ""
+    },
+    {
+      "id": "w1-tue-1",
+      "day": "tue",
+      "week": "odd",
+      "subgroup": "all",
+      "slot_number": 1,
+      "start": "12:00",
+      "end": "13:35",
+      "subject": "Начертательная геометрия и инженерная графика",
+      "type": "practice",
+      "room": "Корпус 15, ауд. 909",
+      "teacher": "",
+      "note": "",
+      "online_url": ""
+    },
+    {
+      "id": "w1-tue-2",
+      "day": "tue",
+      "week": "odd",
+      "subgroup": "all",
+      "slot_number": 2,
+      "start": "13:55",
+      "end": "15:30",
+      "subject": "История белорусской государственности",
+      "type": "lecture",
+      "room": "Корпус 1, ауд. 446",
+      "teacher": "доц. Щавлинский Н.Б",
+      "note": "",
+      "online_url": ""
+    },
+    {
+      "id": "w1-tue-3",
+      "day": "tue",
+      "week": "odd",
+      "subgroup": "all",
+      "slot_number": 3,
+      "start": "15:40",
+      "end": "17:15",
+      "subject": "Химия",
+      "type": "lecture",
+      "room": "Корпус 11, ауд. 104",
+      "teacher": "доц. Малышкина Ю.С",
+      "note": "",
+      "online_url": ""
+    },
+    {
+      "id": "w1-tue-4",
+      "day": "tue",
+      "week": "odd",
+      "subgroup": "all",
+      "slot_number": 4,
+      "start": "17:45",
+      "end": "19:20",
+      "subject": "Английский язык",
+      "type": "practice",
+      "room": "Корпус 1, ауд. 431; Корпус 1, ауд. 432",
+      "teacher": "ст.пр. Сугакова Е.П, ст.пр. Фомичёва Т.П",
+      "note": "",
+      "online_url": ""
+    },
+    {
+      "id": "w1-wed-2",
+      "day": "wed",
+      "week": "odd",
+      "subgroup": "all",
+      "slot_number": 2,
+      "start": "13:55",
+      "end": "15:30",
+      "subject": "Английский язык",
+      "type": "practice",
+      "room": "Корпус 15, ауд. 606; Корпус 15, ауд. 608",
+      "teacher": "ст.пр. Сугакова Е.П, ст.пр. Фомичёва Т.П",
+      "note": "",
+      "online_url": ""
+    },
+    {
+      "id": "w1-wed-3",
+      "day": "wed",
+      "week": "odd",
+      "subgroup": "all",
+      "slot_number": 3,
+      "start": "15:40",
+      "end": "17:15",
+      "subject": "Информатика",
+      "type": "lecture",
+      "room": "Корпус 1, ауд. 446",
+      "teacher": "ст.пр. Пехота Е.А",
+      "note": "",
+      "online_url": ""
+    },
+    {
+      "id": "w1-wed-4",
+      "day": "wed",
+      "week": "odd",
+      "subgroup": "all",
+      "slot_number": 4,
+      "start": "17:45",
+      "end": "19:20",
+      "subject": "Введение в инженерное образование",
+      "type": "lecture",
+      "room": "Корпус 1, ауд. 437",
+      "teacher": "доц. Пехота А.Н",
+      "note": "",
+      "online_url": ""
+    },
+    {
+      "id": "w1-thu-1",
+      "day": "thu",
+      "week": "odd",
+      "subgroup": "all",
+      "slot_number": 1,
+      "start": "12:00",
+      "end": "13:35",
+      "subject": "Физическая культура",
+      "type": "other",
+      "room": "",
+      "teacher": "ст.пр. Кривчик Н.А, ст.пр. Клундук В.В",
+      "note": "",
+      "online_url": ""
+    },
+    {
+      "id": "w1-thu-2",
+      "day": "thu",
+      "week": "odd",
+      "subgroup": "all",
+      "slot_number": 2,
+      "start": "13:55",
+      "end": "15:30",
+      "subject": "Химия",
+      "type": "practice",
+      "room": "Корпус 8, ауд. 426",
+      "teacher": "доц. Малышкина Ю.С",
+      "note": "",
+      "online_url": ""
+    },
+    {
+      "id": "w1-thu-3",
+      "day": "thu",
+      "week": "odd",
+      "subgroup": "all",
+      "slot_number": 3,
+      "start": "15:40",
+      "end": "17:15",
+      "subject": "Физика",
+      "type": "lab",
+      "room": "Корпус 11, ауд. 308; Корпус 11, ауд. 311",
+      "teacher": "",
+      "note": "",
+      "online_url": ""
+    },
+    {
+      "id": "w1-thu-4",
+      "day": "thu",
+      "week": "odd",
+      "subgroup": "all",
+      "slot_number": 4,
+      "start": "17:45",
+      "end": "19:20",
+      "subject": "История белорусской государственности",
+      "type": "practice",
+      "room": "Корпус 1, ауд. 424",
+      "teacher": "доц. Щавлинский Н.Б",
+      "note": "",
+      "online_url": ""
+    },
+    {
+      "id": "w1-fri-1",
+      "day": "fri",
+      "week": "odd",
+      "subgroup": "all",
+      "slot_number": 1,
+      "start": "12:00",
+      "end": "13:35",
+      "subject": "Начертательная геометрия",
+      "type": "practice",
+      "room": "Корпус 8, ауд. 522",
+      "teacher": "",
+      "note": "",
+      "online_url": ""
+    },
+    {
+      "id": "w1-fri-2",
+      "day": "fri",
+      "week": "odd",
+      "subgroup": "all",
+      "slot_number": 2,
+      "start": "13:55",
+      "end": "15:30",
+      "subject": "Математика",
+      "type": "lecture",
+      "room": "Корпус 1, ауд. 447",
+      "teacher": "доц. Ерошевская Е.Л",
+      "note": "",
+      "online_url": ""
+    },
+    {
+      "id": "w1-fri-3",
+      "day": "fri",
+      "week": "odd",
+      "subgroup": "all",
+      "slot_number": 3,
+      "start": "15:40",
+      "end": "17:15",
+      "subject": "Физика",
+      "type": "lecture",
+      "room": "Корпус 11, ауд. 507",
+      "teacher": "доц. Юркевич Н.П",
+      "note": "",
+      "online_url": ""
+    },
+    {
+      "id": "w1-fri-4",
+      "day": "fri",
+      "week": "odd",
+      "subgroup": "all",
+      "slot_number": 4,
+      "start": "17:45",
+      "end": "19:20",
+      "subject": "Физика",
+      "type": "oiz",
+      "room": "Корпус 8, ауд. 422",
+      "teacher": "доц. Юркевич Н.П",
+      "note": "",
+      "online_url": ""
+    },
+    {
+      "id": "w1-sat-1",
+      "day": "sat",
+      "week": "odd",
+      "subgroup": "all",
+      "slot_number": 1,
+      "start": "12:00",
+      "end": "13:35",
+      "subject": "Коррупция и ее общественная опасность",
+      "type": "lecture",
+      "room": "Корпус 1, ауд. 447",
+      "teacher": "ст.пр. Климко М.К",
+      "note": "",
+      "online_url": ""
+    },
+    {
+      "id": "w1-sat-2",
+      "day": "sat",
+      "week": "odd",
+      "subgroup": "all",
+      "slot_number": 2,
+      "start": "13:55",
+      "end": "15:30",
+      "subject": "Начертательная геометрия и инженерная графика",
+      "type": "lecture",
+      "room": "Корпус 15, ауд. 15П",
+      "teacher": "ст.пр. Телеш Е.А",
+      "note": "",
+      "online_url": ""
+    },
+    {
+      "id": "w2-mon-1",
+      "day": "mon",
+      "week": "even",
+      "subgroup": "all",
+      "slot_number": 1,
+      "start": "12:00",
+      "end": "13:35",
+      "subject": "Физическая культура",
+      "type": "other",
+      "room": "",
+      "teacher": "ст.пр. Кривчик Н.А, ст.пр. Клундук В.В",
+      "note": "",
+      "online_url": ""
+    },
+    {
+      "id": "w2-mon-2",
+      "day": "mon",
+      "week": "even",
+      "subgroup": "all",
+      "slot_number": 2,
+      "start": "13:55",
+      "end": "15:30",
+      "subject": "Математика",
+      "type": "practice",
+      "room": "Корпус 8, ауд. 424",
+      "teacher": "пр. Мелянюк М.А",
+      "note": "",
+      "online_url": ""
+    },
+    {
+      "id": "w2-mon-3-s1",
+      "day": "mon",
+      "week": "even",
+      "subgroup": "1",
+      "slot_number": 3,
+      "start": "15:40",
+      "end": "17:15",
+      "subject": "Информатика",
+      "type": "lab",
+      "room": "Корпус 21, ауд. 506",
+      "teacher": "ст.пр. Пехота Е.А",
+      "note": "",
+      "online_url": ""
+    },
+    {
+      "id": "w2-mon-3-s2",
+      "day": "mon",
+      "week": "even",
+      "subgroup": "2",
+      "slot_number": 3,
+      "start": "15:40",
+      "end": "17:15",
+      "subject": "Химия",
+      "type": "lab",
+      "room": "Корпус 11, ауд. 514",
+      "teacher": "доц. Малышкина Ю.С",
+      "note": "",
+      "online_url": ""
+    },
+    {
+      "id": "w2-tue-1",
+      "day": "tue",
+      "week": "even",
+      "subgroup": "all",
+      "slot_number": 1,
+      "start": "12:00",
+      "end": "13:35",
+      "subject": "Начертательная геометрия и инженерная графика",
+      "type": "practice",
+      "room": "Корпус 15, ауд. 909",
+      "teacher": "",
+      "note": "",
+      "online_url": ""
+    },
+    {
+      "id": "w2-tue-2",
+      "day": "tue",
+      "week": "even",
+      "subgroup": "all",
+      "slot_number": 2,
+      "start": "13:55",
+      "end": "15:30",
+      "subject": "История белорусской государственности",
+      "type": "lecture",
+      "room": "Корпус 1, ауд. 446",
+      "teacher": "доц. Щавлинский Н.Б",
+      "note": "",
+      "online_url": ""
+    },
+    {
+      "id": "w2-tue-3",
+      "day": "tue",
+      "week": "even",
+      "subgroup": "all",
+      "slot_number": 3,
+      "start": "15:40",
+      "end": "17:15",
+      "subject": "Химия",
+      "type": "lecture",
+      "room": "Корпус 11, ауд. 104",
+      "teacher": "доц. Малышкина Ю.С",
+      "note": "",
+      "online_url": ""
+    },
+    {
+      "id": "w2-tue-4",
+      "day": "tue",
+      "week": "even",
+      "subgroup": "all",
+      "slot_number": 4,
+      "start": "17:45",
+      "end": "19:20",
+      "subject": "Кураторский / информационный час",
+      "type": "practice",
+      "room": "Корпус 1, ауд. 419",
+      "teacher": "ст.пр. Золотарёва И.",
+      "note": "",
+      "online_url": ""
+    },
+    {
+      "id": "w2-wed-2",
+      "day": "wed",
+      "week": "even",
+      "subgroup": "all",
+      "slot_number": 2,
+      "start": "13:55",
+      "end": "15:30",
+      "subject": "Английский язык",
+      "type": "practice",
+      "room": "Корпус 15, ауд. 606; Корпус 15, ауд. 608",
+      "teacher": "ст.пр. Сугакова Е.П, ст.пр. Фомичёва Т.П",
+      "note": "",
+      "online_url": ""
+    },
+    {
+      "id": "w2-wed-3",
+      "day": "wed",
+      "week": "even",
+      "subgroup": "all",
+      "slot_number": 3,
+      "start": "15:40",
+      "end": "17:15",
+      "subject": "Математика",
+      "type": "lecture",
+      "room": "Корпус 1, ауд. 446",
+      "teacher": "доц. Ерошевская Е.Л",
+      "note": "",
+      "online_url": ""
+    },
+    {
+      "id": "w2-wed-4",
+      "day": "wed",
+      "week": "even",
+      "subgroup": "all",
+      "slot_number": 4,
+      "start": "17:45",
+      "end": "19:20",
+      "subject": "Введение в инженерное образование",
+      "type": "lecture",
+      "room": "Корпус 1, ауд. 437",
+      "teacher": "доц. Пехота А.Н",
+      "note": "",
+      "online_url": ""
+    },
+    {
+      "id": "w2-thu-1",
+      "day": "thu",
+      "week": "even",
+      "subgroup": "all",
+      "slot_number": 1,
+      "start": "12:00",
+      "end": "13:35",
+      "subject": "Физическая культура",
+      "type": "other",
+      "room": "",
+      "teacher": "ст.пр. Кривчик Н.А, ст.пр. Клундук В.В",
+      "note": "",
+      "online_url": ""
+    },
+    {
+      "id": "w2-thu-2",
+      "day": "thu",
+      "week": "even",
+      "subgroup": "all",
+      "slot_number": 2,
+      "start": "13:55",
+      "end": "15:30",
+      "subject": "Математика",
+      "type": "practice",
+      "room": "Корпус 8, ауд. 426",
+      "teacher": "пр. Мелянюк М.А",
+      "note": "",
+      "online_url": ""
+    },
+    {
+      "id": "w2-thu-3",
+      "day": "thu",
+      "week": "even",
+      "subgroup": "all",
+      "slot_number": 3,
+      "start": "15:40",
+      "end": "17:15",
+      "subject": "Физика",
+      "type": "lab",
+      "room": "Корпус 11, ауд. 308; Корпус 11, ауд. 311",
+      "teacher": "",
+      "note": "",
+      "online_url": ""
+    },
+    {
+      "id": "w2-thu-4",
+      "day": "thu",
+      "week": "even",
+      "subgroup": "all",
+      "slot_number": 4,
+      "start": "17:45",
+      "end": "19:20",
+      "subject": "Математика",
+      "type": "practice",
+      "room": "Корпус 15, ауд. 622",
+      "teacher": "пр. Мелянюк М.А",
+      "note": "",
+      "online_url": ""
+    },
+    {
+      "id": "w2-fri-2",
+      "day": "fri",
+      "week": "even",
+      "subgroup": "all",
+      "slot_number": 2,
+      "start": "13:55",
+      "end": "15:30",
+      "subject": "Математика",
+      "type": "lecture",
+      "room": "Корпус 1, ауд. 447",
+      "teacher": "доц. Ерошевская Е.Л",
+      "note": "",
+      "online_url": ""
+    },
+    {
+      "id": "w2-fri-3",
+      "day": "fri",
+      "week": "even",
+      "subgroup": "all",
+      "slot_number": 3,
+      "start": "15:40",
+      "end": "17:15",
+      "subject": "Физика",
+      "type": "lecture",
+      "room": "Корпус 11, ауд. 507",
+      "teacher": "доц. Юркевич Н.П",
+      "note": "",
+      "online_url": ""
+    },
+    {
+      "id": "w2-fri-4",
+      "day": "fri",
+      "week": "even",
+      "subgroup": "all",
+      "slot_number": 4,
+      "start": "17:45",
+      "end": "19:20",
+      "subject": "Физика",
+      "type": "practice",
+      "room": "Корпус 8, ауд. 424",
+      "teacher": "",
+      "note": "",
+      "online_url": ""
+    },
+    {
+      "id": "w2-sat-1",
+      "day": "sat",
+      "week": "even",
+      "subgroup": "all",
+      "slot_number": 1,
+      "start": "12:00",
+      "end": "13:35",
+      "subject": "с Математика физика инженерная графика",
+      "type": "oiz",
+      "room": "Корпус 1, ауд. 466",
+      "teacher": "доц. Ерошевская Е.Л",
+      "note": "",
+      "online_url": ""
+    },
+    {
+      "id": "w2-sat-2",
+      "day": "sat",
+      "week": "even",
+      "subgroup": "all",
+      "slot_number": 2,
+      "start": "13:55",
+      "end": "15:30",
+      "subject": "Начертательная геометрия и инженерная графика",
+      "type": "lecture",
+      "room": "Корпус 15, ауд. 15П",
+      "teacher": "ст.пр. Телеш Е.А",
+      "note": "",
+      "online_url": ""
+    },
+    {
+      "id": "w2-sat-3",
+      "day": "sat",
+      "week": "even",
+      "subgroup": "all",
+      "slot_number": 3,
+      "start": "15:40",
+      "end": "17:15",
+      "subject": "Химия",
+      "type": "lecture",
+      "room": "Корпус 8, ауд. 4П",
+      "teacher": "доц. Малышкина Ю.С",
+      "note": "",
+      "online_url": ""
+    }
+  ],
+  "groups": [
+    {
+      "id": "main",
+      "name": "Моя группа",
+      "subjects": [
+        {
+          "name": "Математика",
+          "teacher": "доц. Ерошевская Е.Л, пр. Мелянюк М.А"
+        },
+        {
+          "name": "Физика",
+          "teacher": "доц. Юркевич Н.П"
+        },
+        {
+          "name": "Химия",
+          "teacher": "доц. Малышкина Ю.С"
+        },
+        {
+          "name": "Информатика",
+          "teacher": "ст.пр. Пехота Е.А"
+        },
+        {
+          "name": "Английский язык",
+          "teacher": "ст.пр. Сугакова Е.П, ст.пр. Фомичёва Т.П"
+        },
+        {
+          "name": "Начертательная геометрия и инженерная графика",
+          "teacher": "ст.пр. Телеш Е.А"
+        },
+        {
+          "name": "История белорусской государственности",
+          "teacher": "доц. Щавлинский Н.Б"
+        },
+        {
+          "name": "Введение в инженерное образование",
+          "teacher": "доц. Пехота А.Н"
+        },
+        {
+          "name": "Коррупция и ее общественная опасность",
+          "teacher": "ст.пр. Климко М.К"
+        },
+        {
+          "name": "Физическая культура",
+          "teacher": "ст.пр. Кривчик Н.А, ст.пр. Клундук В.В"
+        },
+        {
+          "name": "Кураторский / информационный час",
+          "teacher": "ст.пр. Золотарёва И."
+        }
+      ],
+      "lessons": [
+        {
+          "id": "w1-mon-1",
+          "day": "mon",
+          "week": "odd",
+          "subgroup": "all",
+          "slot_number": 1,
+          "start": "12:00",
+          "end": "13:35",
+          "subject": "Физическая культура",
+          "type": "other",
+          "room": "",
+          "teacher": "ст.пр. Кривчик Н.А, ст.пр. Клундук В.В",
+          "note": "",
+          "online_url": ""
+        },
+        {
+          "id": "w1-mon-2",
+          "day": "mon",
+          "week": "odd",
+          "subgroup": "all",
+          "slot_number": 2,
+          "start": "13:55",
+          "end": "15:30",
+          "subject": "Математика",
+          "type": "practice",
+          "room": "Корпус 8, ауд. 424",
+          "teacher": "пр. Мелянюк М.А",
+          "note": "",
+          "online_url": ""
+        },
+        {
+          "id": "w1-mon-3-s1",
+          "day": "mon",
+          "week": "odd",
+          "subgroup": "1",
+          "slot_number": 3,
+          "start": "15:40",
+          "end": "17:15",
+          "subject": "Химия",
+          "type": "lab",
+          "room": "Корпус 11, ауд. 514",
+          "teacher": "доц. Малышкина Ю.С",
+          "note": "",
+          "online_url": ""
+        },
+        {
+          "id": "w1-mon-3-s2",
+          "day": "mon",
+          "week": "odd",
+          "subgroup": "2",
+          "slot_number": 3,
+          "start": "15:40",
+          "end": "17:15",
+          "subject": "Информатика",
+          "type": "lab",
+          "room": "Корпус 21, ауд. 506",
+          "teacher": "ст.пр. Пехота Е.А",
+          "note": "",
+          "online_url": ""
+        },
+        {
+          "id": "w1-tue-1",
+          "day": "tue",
+          "week": "odd",
+          "subgroup": "all",
+          "slot_number": 1,
+          "start": "12:00",
+          "end": "13:35",
+          "subject": "Начертательная геометрия и инженерная графика",
+          "type": "practice",
+          "room": "Корпус 15, ауд. 909",
+          "teacher": "",
+          "note": "",
+          "online_url": ""
+        },
+        {
+          "id": "w1-tue-2",
+          "day": "tue",
+          "week": "odd",
+          "subgroup": "all",
+          "slot_number": 2,
+          "start": "13:55",
+          "end": "15:30",
+          "subject": "История белорусской государственности",
+          "type": "lecture",
+          "room": "Корпус 1, ауд. 446",
+          "teacher": "доц. Щавлинский Н.Б",
+          "note": "",
+          "online_url": ""
+        },
+        {
+          "id": "w1-tue-3",
+          "day": "tue",
+          "week": "odd",
+          "subgroup": "all",
+          "slot_number": 3,
+          "start": "15:40",
+          "end": "17:15",
+          "subject": "Химия",
+          "type": "lecture",
+          "room": "Корпус 11, ауд. 104",
+          "teacher": "доц. Малышкина Ю.С",
+          "note": "",
+          "online_url": ""
+        },
+        {
+          "id": "w1-tue-4",
+          "day": "tue",
+          "week": "odd",
+          "subgroup": "all",
+          "slot_number": 4,
+          "start": "17:45",
+          "end": "19:20",
+          "subject": "Английский язык",
+          "type": "practice",
+          "room": "Корпус 1, ауд. 431; Корпус 1, ауд. 432",
+          "teacher": "ст.пр. Сугакова Е.П, ст.пр. Фомичёва Т.П",
+          "note": "",
+          "online_url": ""
+        },
+        {
+          "id": "w1-wed-2",
+          "day": "wed",
+          "week": "odd",
+          "subgroup": "all",
+          "slot_number": 2,
+          "start": "13:55",
+          "end": "15:30",
+          "subject": "Английский язык",
+          "type": "practice",
+          "room": "Корпус 15, ауд. 606; Корпус 15, ауд. 608",
+          "teacher": "ст.пр. Сугакова Е.П, ст.пр. Фомичёва Т.П",
+          "note": "",
+          "online_url": ""
+        },
+        {
+          "id": "w1-wed-3",
+          "day": "wed",
+          "week": "odd",
+          "subgroup": "all",
+          "slot_number": 3,
+          "start": "15:40",
+          "end": "17:15",
+          "subject": "Информатика",
+          "type": "lecture",
+          "room": "Корпус 1, ауд. 446",
+          "teacher": "ст.пр. Пехота Е.А",
+          "note": "",
+          "online_url": ""
+        },
+        {
+          "id": "w1-wed-4",
+          "day": "wed",
+          "week": "odd",
+          "subgroup": "all",
+          "slot_number": 4,
+          "start": "17:45",
+          "end": "19:20",
+          "subject": "Введение в инженерное образование",
+          "type": "lecture",
+          "room": "Корпус 1, ауд. 437",
+          "teacher": "доц. Пехота А.Н",
+          "note": "",
+          "online_url": ""
+        },
+        {
+          "id": "w1-thu-1",
+          "day": "thu",
+          "week": "odd",
+          "subgroup": "all",
+          "slot_number": 1,
+          "start": "12:00",
+          "end": "13:35",
+          "subject": "Физическая культура",
+          "type": "other",
+          "room": "",
+          "teacher": "ст.пр. Кривчик Н.А, ст.пр. Клундук В.В",
+          "note": "",
+          "online_url": ""
+        },
+        {
+          "id": "w1-thu-2",
+          "day": "thu",
+          "week": "odd",
+          "subgroup": "all",
+          "slot_number": 2,
+          "start": "13:55",
+          "end": "15:30",
+          "subject": "Химия",
+          "type": "practice",
+          "room": "Корпус 8, ауд. 426",
+          "teacher": "доц. Малышкина Ю.С",
+          "note": "",
+          "online_url": ""
+        },
+        {
+          "id": "w1-thu-3",
+          "day": "thu",
+          "week": "odd",
+          "subgroup": "all",
+          "slot_number": 3,
+          "start": "15:40",
+          "end": "17:15",
+          "subject": "Физика",
+          "type": "lab",
+          "room": "Корпус 11, ауд. 308; Корпус 11, ауд. 311",
+          "teacher": "",
+          "note": "",
+          "online_url": ""
+        },
+        {
+          "id": "w1-thu-4",
+          "day": "thu",
+          "week": "odd",
+          "subgroup": "all",
+          "slot_number": 4,
+          "start": "17:45",
+          "end": "19:20",
+          "subject": "История белорусской государственности",
+          "type": "practice",
+          "room": "Корпус 1, ауд. 424",
+          "teacher": "доц. Щавлинский Н.Б",
+          "note": "",
+          "online_url": ""
+        },
+        {
+          "id": "w1-fri-1",
+          "day": "fri",
+          "week": "odd",
+          "subgroup": "all",
+          "slot_number": 1,
+          "start": "12:00",
+          "end": "13:35",
+          "subject": "Начертательная геометрия",
+          "type": "practice",
+          "room": "Корпус 8, ауд. 522",
+          "teacher": "",
+          "note": "",
+          "online_url": ""
+        },
+        {
+          "id": "w1-fri-2",
+          "day": "fri",
+          "week": "odd",
+          "subgroup": "all",
+          "slot_number": 2,
+          "start": "13:55",
+          "end": "15:30",
+          "subject": "Математика",
+          "type": "lecture",
+          "room": "Корпус 1, ауд. 447",
+          "teacher": "доц. Ерошевская Е.Л",
+          "note": "",
+          "online_url": ""
+        },
+        {
+          "id": "w1-fri-3",
+          "day": "fri",
+          "week": "odd",
+          "subgroup": "all",
+          "slot_number": 3,
+          "start": "15:40",
+          "end": "17:15",
+          "subject": "Физика",
+          "type": "lecture",
+          "room": "Корпус 11, ауд. 507",
+          "teacher": "доц. Юркевич Н.П",
+          "note": "",
+          "online_url": ""
+        },
+        {
+          "id": "w1-fri-4",
+          "day": "fri",
+          "week": "odd",
+          "subgroup": "all",
+          "slot_number": 4,
+          "start": "17:45",
+          "end": "19:20",
+          "subject": "Физика",
+          "type": "oiz",
+          "room": "Корпус 8, ауд. 422",
+          "teacher": "доц. Юркевич Н.П",
+          "note": "",
+          "online_url": ""
+        },
+        {
+          "id": "w1-sat-1",
+          "day": "sat",
+          "week": "odd",
+          "subgroup": "all",
+          "slot_number": 1,
+          "start": "12:00",
+          "end": "13:35",
+          "subject": "Коррупция и ее общественная опасность",
+          "type": "lecture",
+          "room": "Корпус 1, ауд. 447",
+          "teacher": "ст.пр. Климко М.К",
+          "note": "",
+          "online_url": ""
+        },
+        {
+          "id": "w1-sat-2",
+          "day": "sat",
+          "week": "odd",
+          "subgroup": "all",
+          "slot_number": 2,
+          "start": "13:55",
+          "end": "15:30",
+          "subject": "Начертательная геометрия и инженерная графика",
+          "type": "lecture",
+          "room": "Корпус 15, ауд. 15П",
+          "teacher": "ст.пр. Телеш Е.А",
+          "note": "",
+          "online_url": ""
+        },
+        {
+          "id": "w2-mon-1",
+          "day": "mon",
+          "week": "even",
+          "subgroup": "all",
+          "slot_number": 1,
+          "start": "12:00",
+          "end": "13:35",
+          "subject": "Физическая культура",
+          "type": "other",
+          "room": "",
+          "teacher": "ст.пр. Кривчик Н.А, ст.пр. Клундук В.В",
+          "note": "",
+          "online_url": ""
+        },
+        {
+          "id": "w2-mon-2",
+          "day": "mon",
+          "week": "even",
+          "subgroup": "all",
+          "slot_number": 2,
+          "start": "13:55",
+          "end": "15:30",
+          "subject": "Математика",
+          "type": "practice",
+          "room": "Корпус 8, ауд. 424",
+          "teacher": "пр. Мелянюк М.А",
+          "note": "",
+          "online_url": ""
+        },
+        {
+          "id": "w2-mon-3-s1",
+          "day": "mon",
+          "week": "even",
+          "subgroup": "1",
+          "slot_number": 3,
+          "start": "15:40",
+          "end": "17:15",
+          "subject": "Информатика",
+          "type": "lab",
+          "room": "Корпус 21, ауд. 506",
+          "teacher": "ст.пр. Пехота Е.А",
+          "note": "",
+          "online_url": ""
+        },
+        {
+          "id": "w2-mon-3-s2",
+          "day": "mon",
+          "week": "even",
+          "subgroup": "2",
+          "slot_number": 3,
+          "start": "15:40",
+          "end": "17:15",
+          "subject": "Химия",
+          "type": "lab",
+          "room": "Корпус 11, ауд. 514",
+          "teacher": "доц. Малышкина Ю.С",
+          "note": "",
+          "online_url": ""
+        },
+        {
+          "id": "w2-tue-1",
+          "day": "tue",
+          "week": "even",
+          "subgroup": "all",
+          "slot_number": 1,
+          "start": "12:00",
+          "end": "13:35",
+          "subject": "Начертательная геометрия и инженерная графика",
+          "type": "practice",
+          "room": "Корпус 15, ауд. 909",
+          "teacher": "",
+          "note": "",
+          "online_url": ""
+        },
+        {
+          "id": "w2-tue-2",
+          "day": "tue",
+          "week": "even",
+          "subgroup": "all",
+          "slot_number": 2,
+          "start": "13:55",
+          "end": "15:30",
+          "subject": "История белорусской государственности",
+          "type": "lecture",
+          "room": "Корпус 1, ауд. 446",
+          "teacher": "доц. Щавлинский Н.Б",
+          "note": "",
+          "online_url": ""
+        },
+        {
+          "id": "w2-tue-3",
+          "day": "tue",
+          "week": "even",
+          "subgroup": "all",
+          "slot_number": 3,
+          "start": "15:40",
+          "end": "17:15",
+          "subject": "Химия",
+          "type": "lecture",
+          "room": "Корпус 11, ауд. 104",
+          "teacher": "доц. Малышкина Ю.С",
+          "note": "",
+          "online_url": ""
+        },
+        {
+          "id": "w2-tue-4",
+          "day": "tue",
+          "week": "even",
+          "subgroup": "all",
+          "slot_number": 4,
+          "start": "17:45",
+          "end": "19:20",
+          "subject": "Кураторский / информационный час",
+          "type": "practice",
+          "room": "Корпус 1, ауд. 419",
+          "teacher": "ст.пр. Золотарёва И.",
+          "note": "",
+          "online_url": ""
+        },
+        {
+          "id": "w2-wed-2",
+          "day": "wed",
+          "week": "even",
+          "subgroup": "all",
+          "slot_number": 2,
+          "start": "13:55",
+          "end": "15:30",
+          "subject": "Английский язык",
+          "type": "practice",
+          "room": "Корпус 15, ауд. 606; Корпус 15, ауд. 608",
+          "teacher": "ст.пр. Сугакова Е.П, ст.пр. Фомичёва Т.П",
+          "note": "",
+          "online_url": ""
+        },
+        {
+          "id": "w2-wed-3",
+          "day": "wed",
+          "week": "even",
+          "subgroup": "all",
+          "slot_number": 3,
+          "start": "15:40",
+          "end": "17:15",
+          "subject": "Математика",
+          "type": "lecture",
+          "room": "Корпус 1, ауд. 446",
+          "teacher": "доц. Ерошевская Е.Л",
+          "note": "",
+          "online_url": ""
+        },
+        {
+          "id": "w2-wed-4",
+          "day": "wed",
+          "week": "even",
+          "subgroup": "all",
+          "slot_number": 4,
+          "start": "17:45",
+          "end": "19:20",
+          "subject": "Введение в инженерное образование",
+          "type": "lecture",
+          "room": "Корпус 1, ауд. 437",
+          "teacher": "доц. Пехота А.Н",
+          "note": "",
+          "online_url": ""
+        },
+        {
+          "id": "w2-thu-1",
+          "day": "thu",
+          "week": "even",
+          "subgroup": "all",
+          "slot_number": 1,
+          "start": "12:00",
+          "end": "13:35",
+          "subject": "Физическая культура",
+          "type": "other",
+          "room": "",
+          "teacher": "ст.пр. Кривчик Н.А, ст.пр. Клундук В.В",
+          "note": "",
+          "online_url": ""
+        },
+        {
+          "id": "w2-thu-2",
+          "day": "thu",
+          "week": "even",
+          "subgroup": "all",
+          "slot_number": 2,
+          "start": "13:55",
+          "end": "15:30",
+          "subject": "Математика",
+          "type": "practice",
+          "room": "Корпус 8, ауд. 426",
+          "teacher": "пр. Мелянюк М.А",
+          "note": "",
+          "online_url": ""
+        },
+        {
+          "id": "w2-thu-3",
+          "day": "thu",
+          "week": "even",
+          "subgroup": "all",
+          "slot_number": 3,
+          "start": "15:40",
+          "end": "17:15",
+          "subject": "Физика",
+          "type": "lab",
+          "room": "Корпус 11, ауд. 308; Корпус 11, ауд. 311",
+          "teacher": "",
+          "note": "",
+          "online_url": ""
+        },
+        {
+          "id": "w2-thu-4",
+          "day": "thu",
+          "week": "even",
+          "subgroup": "all",
+          "slot_number": 4,
+          "start": "17:45",
+          "end": "19:20",
+          "subject": "Математика",
+          "type": "practice",
+          "room": "Корпус 15, ауд. 622",
+          "teacher": "пр. Мелянюк М.А",
+          "note": "",
+          "online_url": ""
+        },
+        {
+          "id": "w2-fri-2",
+          "day": "fri",
+          "week": "even",
+          "subgroup": "all",
+          "slot_number": 2,
+          "start": "13:55",
+          "end": "15:30",
+          "subject": "Математика",
+          "type": "lecture",
+          "room": "Корпус 1, ауд. 447",
+          "teacher": "доц. Ерошевская Е.Л",
+          "note": "",
+          "online_url": ""
+        },
+        {
+          "id": "w2-fri-3",
+          "day": "fri",
+          "week": "even",
+          "subgroup": "all",
+          "slot_number": 3,
+          "start": "15:40",
+          "end": "17:15",
+          "subject": "Физика",
+          "type": "lecture",
+          "room": "Корпус 11, ауд. 507",
+          "teacher": "доц. Юркевич Н.П",
+          "note": "",
+          "online_url": ""
+        },
+        {
+          "id": "w2-fri-4",
+          "day": "fri",
+          "week": "even",
+          "subgroup": "all",
+          "slot_number": 4,
+          "start": "17:45",
+          "end": "19:20",
+          "subject": "Физика",
+          "type": "practice",
+          "room": "Корпус 8, ауд. 424",
+          "teacher": "",
+          "note": "",
+          "online_url": ""
+        },
+        {
+          "id": "w2-sat-1",
+          "day": "sat",
+          "week": "even",
+          "subgroup": "all",
+          "slot_number": 1,
+          "start": "12:00",
+          "end": "13:35",
+          "subject": "с Математика физика инженерная графика",
+          "type": "oiz",
+          "room": "Корпус 1, ауд. 466",
+          "teacher": "доц. Ерошевская Е.Л",
+          "note": "",
+          "online_url": ""
+        },
+        {
+          "id": "w2-sat-2",
+          "day": "sat",
+          "week": "even",
+          "subgroup": "all",
+          "slot_number": 2,
+          "start": "13:55",
+          "end": "15:30",
+          "subject": "Начертательная геометрия и инженерная графика",
+          "type": "lecture",
+          "room": "Корпус 15, ауд. 15П",
+          "teacher": "ст.пр. Телеш Е.А",
+          "note": "",
+          "online_url": ""
+        },
+        {
+          "id": "w2-sat-3",
+          "day": "sat",
+          "week": "even",
+          "subgroup": "all",
+          "slot_number": 3,
+          "start": "15:40",
+          "end": "17:15",
+          "subject": "Химия",
+          "type": "lecture",
+          "room": "Корпус 8, ауд. 4П",
+          "teacher": "доц. Малышкина Ю.С",
+          "note": "",
+          "online_url": ""
+        }
+      ]
+    }
+  ],
+  "profiles": []
+}</script>
+    <script>
+      (function () {
+        const DAY_IDS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+        const DAY_SHORT = { mon: "Пн", tue: "Вт", wed: "Ср", thu: "Чт", fri: "Пт", sat: "Сб", sun: "Вс" };
+        const DAY_FULL = { mon: "Понедельник", tue: "Вторник", wed: "Среда", thu: "Четверг", fri: "Пятница", sat: "Суббота", sun: "Воскресенье" };
+        const MONTH_SHORT = ["янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
+        const TYPE_LABELS = { lecture: "Лекция", practice: "Практика", lab: "Лаб", seminar: "Семинар", oiz: "ОИЗ", other: "Занятие" };
+
+        const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+        if (tg) {
+          try { tg.ready(); tg.expand(); } catch (_) {}
+        }
+        const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+        const tgUserId = tgUser && tgUser.id ? String(tgUser.id) : "";
+
+        const K_THEME = "miniapp_theme_v1";
+        const K_GROUP = "miniapp_group_v2";
+        const K_SUB = "miniapp_subgroup_v2";
+        const K_GRADES = "miniapp_grades_v1";
+        const K_NOTES = "miniapp_notes_v1";
+
+        function safeGet(key) {
+          try { return localStorage.getItem(key); } catch (_) { return null; }
+        }
+        function safeSet(key, val) {
+          try { localStorage.setItem(key, val); } catch (_) {}
+        }
+        function safeJsonGet(key, fallback) {
+          const raw = safeGet(key);
+          if (!raw) return fallback;
+          try { return JSON.parse(raw); } catch (_) { return fallback; }
+        }
+        function safeJsonSet(key, val) {
+          safeSet(key, JSON.stringify(val));
+        }
+
+        function applyTheme(mode) {
+          const isDark = mode === "dark";
+          document.documentElement.classList.toggle("dark", isDark);
+          document.getElementById("iconSun").classList.toggle("hidden", !isDark);
+          document.getElementById("iconMoon").classList.toggle("hidden", isDark);
+          if (tg) {
+            try {
+              const bg = isDark ? "#0d1117" : "#f5f7fa";
+              if (tg.setHeaderColor) tg.setHeaderColor(bg);
+              if (tg.setBackgroundColor) tg.setBackgroundColor(bg);
+            } catch (_) {}
+          }
+        }
+
+        let theme = (function () {
+          const s = safeGet(K_THEME);
+          if (s === "dark" || s === "light") return s;
+          if (tg && (tg.colorScheme === "dark" || tg.colorScheme === "light")) return tg.colorScheme;
+          return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        })();
+        applyTheme(theme);
+
+        document.getElementById("themeToggle").addEventListener("click", function () {
+          theme = theme === "dark" ? "light" : "dark";
+          safeSet(K_THEME, theme);
+          applyTheme(theme);
+        });
+
+        function dateToIso(d) {
+          return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+        }
+        function formatRuDate(iso) {
+          const p = String(iso || "").split("-");
+          if (p.length !== 3) return iso;
+          const m = Number(p[1]) - 1;
+          return Number(p[2]) + " " + (MONTH_SHORT[m] || p[1]);
+        }
+        function jsDayToId(jsDay) {
+          return DAY_IDS[(jsDay + 6) % 7];
+        }
+        function getWeekKind(isoDate, anchorIso) {
+          const [ty, tm, td] = String(isoDate).split("-").map(Number);
+          const [ay, am, ad] = String(anchorIso || "2026-10-05").split("-").map(Number);
+          if (!ty || !tm || !td || !ay || !am || !ad) return "odd";
+          const diffDays = Math.floor((Date.UTC(ty, tm - 1, td) - Date.UTC(ay, am - 1, ad)) / 86400000);
+          return Math.abs(Math.floor(diffDays / 7)) % 2 === 0 ? "odd" : "even";
+        }
+        function toMinutes(hhmm) {
+          const [h, m] = String(hhmm || "00:00").split(":").map(Number);
+          return (h || 0) * 60 + (m || 0);
+        }
+        function typeColor(type) {
+          if (type === "lecture") return "var(--type-lecture)";
+          if (type === "practice") return "var(--type-practice)";
+          if (type === "lab") return "var(--type-lab)";
+          if (type === "oiz") return "var(--type-oiz)";
+          return "var(--type-other)";
+        }
+        function gradeColor(avg) {
+          if (avg >= 8) return "var(--grade-high)";
+          if (avg >= 5.5) return "var(--grade-mid)";
+          return "var(--grade-low)";
+        }
+
+        let cfg = JSON.parse(document.getElementById("embedded-schedule").textContent || "{}");
+
+        function getAllGroups() {
+          const mainGroup = {
+            id: "main",
+            name: (cfg.group && cfg.group.group_name) || "Моя группа",
+            subjects: cfg.subjects || [],
+            lessons: cfg.lessons || [],
+          };
+          if (Array.isArray(cfg.groups) && cfg.groups.length > 0) {
+            const extras = cfg.groups.filter(function (g) { return g && g.id !== "main"; });
+            return [mainGroup].concat(extras);
+          }
+          return [mainGroup];
+        }
+
+        function findProfile() {
+          if (!tgUserId || !Array.isArray(cfg.profiles)) return null;
+          return cfg.profiles.find(function (p) { return String(p.id).trim() === tgUserId; }) || null;
+        }
+
+        function initUserSelection() {
+          const groups = getAllGroups();
+          const prof = findProfile();
+          let grp = safeGet(K_GROUP);
+          let sub = safeGet(K_SUB);
+          if (!grp) grp = prof && prof.group_id ? prof.group_id : groups[0].id;
+          if (!groups.some(function (g) { return g.id === grp; })) grp = groups[0].id;
+          if (!sub) sub = prof && prof.subgroup ? prof.subgroup : "all";
+          return { groupId: grp, subgroup: sub };
+        }
+
+        const initialSel = initUserSelection();
+        let selectedGroupId = initialSel.groupId;
+        let selectedSub = initialSel.subgroup;
+        let gradesMap = safeJsonGet(K_GRADES, {}); // { [subjectName]: [{ id, value, date }] }
+        let notesArr = safeJsonGet(K_NOTES, []);   // [{ id, date, subject, text }]
+
+        const now = new Date();
+        const todayIso = dateToIso(now);
+        const tomorrowDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+        const tomorrowIso = dateToIso(tomorrowDate);
+
+        let selectedDay = jsDayToId(now.getDay()) === "sun" ? "mon" : jsDayToId(now.getDay());
+        let selectedWeek = getWeekKind(todayIso, cfg.group && cfg.group.anchor_monday_iso);
+        let selectedDate = todayIso;
+        let activeTab = "schedule";
+        let gradeModalSubject = "";
+
+        function activeGroup() {
+          const groups = getAllGroups();
+          return groups.find(function (g) { return g.id === selectedGroupId; }) || groups[0];
+        }
+
+        function activeSubjects() {
+          const grp = activeGroup();
+          const map = new Map();
+          (grp.subjects || []).forEach(function (s) {
+            if (s && s.name) map.set(s.name, s.teacher || "");
+          });
+          (grp.lessons || []).forEach(function (l) {
+            if (l && l.subject && !map.has(l.subject)) {
+              map.set(l.subject, l.teacher || "");
+            }
+          });
+          return Array.from(map.entries()).map(function (entry) {
+            return { name: entry[0], teacher: entry[1] };
+          });
+        }
+
+        function subjectGrades(subject) {
+          const arr = gradesMap[subject];
+          return Array.isArray(arr) ? arr : [];
+        }
+
+        function subjectAvg(subject) {
+          const arr = subjectGrades(subject);
+          if (!arr.length) return null;
+          let sum = 0;
+          for (let i = 0; i < arr.length; i++) sum += Number(arr[i].value) || 0;
+          return sum / arr.length;
+        }
+
+        function filteredLessons(dayId, week, subgroup) {
+          const grp = activeGroup();
+          return (grp.lessons || []).filter(function (l) {
+            if (l.day !== dayId) return false;
+            if (cfg.group.week_mode === "alternating" && l.week !== "all" && l.week !== week) return false;
+            if (cfg.group.use_subgroups && subgroup !== "all" && l.subgroup !== "all" && l.subgroup !== subgroup) return false;
+            return true;
+          }).sort(function (a, b) {
+            return String(a.start).localeCompare(String(b.start));
+          });
+        }
+
+        function findNextLesson() {
+          const nowMin = now.getHours() * 60 + now.getMinutes();
+          for (let offset = 0; offset < 14; offset++) {
+            const dt = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
+            const dayId = jsDayToId(dt.getDay());
+            const week = getWeekKind(dateToIso(dt), cfg.group.anchor_monday_iso);
+            const items = filteredLessons(dayId, week, selectedSub);
+            for (let i = 0; i < items.length; i++) {
+              const l = items[i];
+              const s = toMinutes(l.start);
+              const e = toMinutes(l.end);
+              if (offset === 0) {
+                if (nowMin >= s && nowMin < e) return { mode: "now", lesson: l, dayId: dayId, offset: offset, date: dt };
+                if (nowMin < s) return { mode: "next", lesson: l, dayId: dayId, offset: offset, date: dt };
+              } else {
+                return { mode: "next", lesson: l, dayId: dayId, offset: offset, date: dt };
+              }
+            }
+          }
+          return null;
+        }
+
+        function openGradeModal(subject) {
+          gradeModalSubject = subject;
+          document.getElementById("gradeModalTitle").textContent = subject;
+          document.getElementById("gradeModal").classList.remove("hidden");
+        }
+
+        function closeGradeModal() {
+          gradeModalSubject = "";
+          document.getElementById("gradeModal").classList.add("hidden");
+        }
+
+        (function buildKeypad() {
+          const pad = document.getElementById("gradeKeypad");
+          for (let v = 1; v <= 10; v++) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "key-btn";
+            btn.textContent = String(v);
+            btn.addEventListener("click", function () {
+              if (!gradeModalSubject) return;
+              const list = subjectGrades(gradeModalSubject).slice();
+              list.push({ id: "g_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), value: v, date: todayIso });
+              gradesMap[gradeModalSubject] = list;
+              safeJsonSet(K_GRADES, gradesMap);
+              closeGradeModal();
+              renderAll();
+            });
+            pad.appendChild(btn);
+          }
+        })();
+
+        document.getElementById("gradeModalCancel").addEventListener("click", closeGradeModal);
+        document.getElementById("gradeModal").addEventListener("click", function (e) {
+          if (e.target.id === "gradeModal") closeGradeModal();
+        });
+
+        function renderHeader() {
+          const grp = activeGroup();
+          document.getElementById("groupTitle").textContent = grp.name || "Расписание";
+          const parts = [DAY_FULL[selectedDay]];
+          if (cfg.group && cfg.group.week_mode === "alternating") {
+            parts.push(selectedWeek === "odd" ? cfg.group.week_odd_label || "1 неделя" : cfg.group.week_even_label || "2 неделя");
+          }
+          if (selectedDate) parts.push(formatRuDate(selectedDate));
+          document.getElementById("groupSub").textContent = parts.join(" · ");
+        }
+
+        function renderNextCard() {
+          const card = document.getElementById("nextCard");
+          const found = findNextLesson();
+          if (!found) { card.classList.add("hidden"); return; }
+          card.classList.remove("hidden");
+          const l = found.lesson;
+          document.getElementById("nextKicker").textContent = found.mode === "now" ? "Сейчас идёт" : "Следующее занятие";
+          document.getElementById("nextTitle").textContent = l.subject || "";
+          document.getElementById("nextMeta").textContent = [l.room, l.teacher].filter(Boolean).join(" · ");
+          document.getElementById("nextTimeRange").textContent = l.start + "–" + l.end;
+          let dayNote = "Сегодня";
+          if (found.offset === 1) dayNote = "Завтра";
+          else if (found.offset > 1) dayNote = DAY_SHORT[found.dayId] + ", " + formatRuDate(dateToIso(found.date));
+          document.getElementById("nextSubLabel").textContent = dayNote;
+        }
+
+        function renderControls() {
+          const weekSwitch = document.getElementById("weekSwitch");
+          if (cfg.group && cfg.group.week_mode === "alternating") {
+            weekSwitch.classList.remove("hidden");
+            const btns = weekSwitch.querySelectorAll(".seg-btn");
+            btns[0].textContent = cfg.group.week_odd_label || "1 неделя";
+            btns[1].textContent = cfg.group.week_even_label || "2 неделя";
+            btns.forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-week") === selectedWeek); });
+          } else {
+            weekSwitch.classList.add("hidden");
+          }
+
+          document.getElementById("btnToday").classList.toggle("active", selectedDate === todayIso);
+          document.getElementById("btnTomorrow").classList.toggle("active", selectedDate === tomorrowIso);
+          document.getElementById("datePicker").value = selectedDate;
+
+          const subBar = document.getElementById("subgroupBar");
+          if (cfg.group && cfg.group.use_subgroups) {
+            subBar.classList.remove("hidden");
+            const sNames = cfg.group.subgroup_names || { "1": "Подгруппа 1", "2": "Подгруппа 2" };
+            subBar.querySelector('[data-sub="1"]').textContent = sNames["1"] || "Подгруппа 1";
+            subBar.querySelector('[data-sub="2"]').textContent = sNames["2"] || "Подгруппа 2";
+            subBar.querySelectorAll(".sub-btn").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-sub") === selectedSub); });
+          } else {
+            subBar.classList.add("hidden");
+          }
+        }
+
+        function renderDayTabs() {
+          const nav = document.getElementById("dayTabs");
+          nav.textContent = "";
+          DAY_IDS.slice(0, 6).forEach(function (dayId) {
+            const count = filteredLessons(dayId, selectedWeek, selectedSub).length;
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "day-tab" + (dayId === selectedDay ? " active" : "");
+            const lbl = document.createElement("span");
+            lbl.textContent = DAY_SHORT[dayId];
+            const cnt = document.createElement("span");
+            cnt.className = "day-count";
+            cnt.textContent = String(count);
+            btn.appendChild(lbl);
+            btn.appendChild(cnt);
+            btn.addEventListener("click", function () {
+              selectedDay = dayId;
+              selectedDate = "";
+              renderAll();
+            });
+            nav.appendChild(btn);
+          });
+        }
+
+        function renderLessons() {
+          const box = document.getElementById("lessonsList");
+          box.textContent = "";
+          const items = filteredLessons(selectedDay, selectedWeek, selectedSub);
+          if (!items.length) {
+            const empty = document.createElement("div");
+            empty.className = "empty-state";
+            empty.textContent = (cfg.group && cfg.group.empty_day_message) || "На этот день занятий нет.";
+            box.appendChild(empty);
+            return;
+          }
+
+          items.forEach(function (l) {
+            const row = document.createElement("article");
+            row.className = "lesson-row";
+
+            const timeCol = document.createElement("div");
+            timeCol.className = "time-col";
+            const startEl = document.createElement("div");
+            startEl.className = "time-start";
+            startEl.textContent = l.start || "";
+            const endEl = document.createElement("div");
+            endEl.className = "time-end";
+            endEl.textContent = l.end || "";
+            timeCol.appendChild(startEl);
+            timeCol.appendChild(endEl);
+
+            const body = document.createElement("div");
+            body.className = "lesson-body";
+
+            const top = document.createElement("div");
+            top.className = "lesson-top";
+            const titleWrap = document.createElement("div");
+            titleWrap.className = "lesson-title-wrap";
+            const title = document.createElement("div");
+            title.className = "lesson-title";
+            title.textContent = l.subject || "";
+            titleWrap.appendChild(title);
+
+            const avg = subjectAvg(l.subject);
+            if (avg !== null) {
+              const avgBtn = document.createElement("button");
+              avgBtn.type = "button";
+              avgBtn.className = "avg-inline";
+              avgBtn.style.color = gradeColor(avg);
+              avgBtn.textContent = avg.toFixed(1);
+              avgBtn.addEventListener("click", function () { openGradeModal(l.subject); });
+              titleWrap.appendChild(avgBtn);
+            }
+            top.appendChild(titleWrap);
+
+            if (TYPE_LABELS[l.type]) {
+              const typeEl = document.createElement("span");
+              typeEl.className = "lesson-type";
+              typeEl.style.color = typeColor(l.type);
+              typeEl.textContent = TYPE_LABELS[l.type];
+              top.appendChild(typeEl);
+            }
+            body.appendChild(top);
+
+            const meta = document.createElement("div");
+            meta.className = "lesson-meta";
+            if (cfg.group.use_subgroups && selectedSub === "all" && l.subgroup !== "all") {
+              const subEl = document.createElement("span");
+              subEl.className = "lesson-sub";
+              const sNames = cfg.group.subgroup_names || {};
+              subEl.textContent = sNames[l.subgroup] || "Подгруппа " + l.subgroup;
+              meta.appendChild(subEl);
+            }
+            if (l.room) {
+              const r = document.createElement("span");
+              r.textContent = l.room;
+              meta.appendChild(r);
+            }
+            if (l.teacher) {
+              const t = document.createElement("span");
+              t.textContent = l.teacher;
+              meta.appendChild(t);
+            }
+            if (meta.childNodes.length) body.appendChild(meta);
+
+            // Show matching dated notes for this subject
+            const matchingNotes = notesArr.filter(function (n) {
+              if (n.subject !== l.subject) return false;
+              if (selectedDate) return n.date === selectedDate;
+              return n.date >= todayIso;
+            }).sort(function (a, b) {
+              return String(a.date).localeCompare(String(b.date));
+            });
+
+            matchingNotes.slice(0, 2).forEach(function (n) {
+              const noteEl = document.createElement("div");
+              noteEl.className = "lesson-note";
+              noteEl.textContent = formatRuDate(n.date) + " · " + n.text;
+              body.appendChild(noteEl);
+            });
+
+            const actions = document.createElement("div");
+            actions.className = "lesson-actions";
+            const gBtn = document.createElement("button");
+            gBtn.type = "button";
+            gBtn.className = "text-action";
+            gBtn.textContent = "+ Оценка";
+            gBtn.addEventListener("click", function () { openGradeModal(l.subject); });
+            const nBtn = document.createElement("button");
+            nBtn.type = "button";
+            nBtn.className = "text-action";
+            nBtn.textContent = "+ Заметка";
+            nBtn.addEventListener("click", function () {
+              activeTab = "notes";
+              document.getElementById("noteDateInput").value = selectedDate || todayIso;
+              renderAll();
+              document.getElementById("noteSubjectSelect").value = l.subject;
+              document.getElementById("noteTextInput").focus();
+            });
+            actions.appendChild(gBtn);
+            actions.appendChild(nBtn);
+            body.appendChild(actions);
+
+            row.appendChild(timeCol);
+            row.appendChild(body);
+            box.appendChild(row);
+          });
+        }
+
+        function renderGrades() {
+          const box = document.getElementById("gradesList");
+          box.textContent = "";
+          const subjects = activeSubjects();
+          let allSum = 0;
+          let allCnt = 0;
+          subjects.forEach(function (s) {
+            subjectGrades(s.name).forEach(function (g) {
+              allSum += Number(g.value) || 0;
+              allCnt++;
+            });
+          });
+          const overallEl = document.getElementById("overallAvg");
+          if (allCnt > 0) {
+            const ov = allSum / allCnt;
+            overallEl.textContent = ov.toFixed(2);
+            overallEl.style.color = gradeColor(ov);
+          } else {
+            overallEl.textContent = "—";
+            overallEl.style.color = "var(--text)";
+          }
+          document.getElementById("totalGradesCount").textContent = String(allCnt);
+
+          if (!subjects.length) {
+            const empty = document.createElement("div");
+            empty.className = "empty-state";
+            empty.textContent = "В этой группе пока нет предметов.";
+            box.appendChild(empty);
+            return;
+          }
+
+          subjects.forEach(function (s) {
+            const row = document.createElement("div");
+            row.className = "grade-row";
+            const top = document.createElement("div");
+            top.className = "grade-top";
+
+            const left = document.createElement("div");
+            const subjEl = document.createElement("div");
+            subjEl.className = "grade-subj";
+            subjEl.textContent = s.name;
+            left.appendChild(subjEl);
+            if (s.teacher) {
+              const tEl = document.createElement("div");
+              tEl.className = "grade-teacher";
+              tEl.textContent = s.teacher;
+              left.appendChild(tEl);
+            }
+
+            const right = document.createElement("div");
+            right.className = "grade-right";
+            const avg = subjectAvg(s.name);
+            const avgEl = document.createElement("span");
+            avgEl.className = "grade-avg";
+            if (avg !== null) {
+              avgEl.textContent = avg.toFixed(1);
+              avgEl.style.color = gradeColor(avg);
+            } else {
+              avgEl.textContent = "—";
+              avgEl.style.color = "var(--text-3)";
+            }
+            const plus = document.createElement("button");
+            plus.type = "button";
+            plus.className = "plus-btn";
+            plus.textContent = "+";
+            plus.setAttribute("aria-label", "Добавить оценку");
+            plus.addEventListener("click", function () { openGradeModal(s.name); });
+            right.appendChild(avgEl);
+            right.appendChild(plus);
+
+            top.appendChild(left);
+            top.appendChild(right);
+            row.appendChild(top);
+
+            const grades = subjectGrades(s.name);
+            if (grades.length) {
+              const list = document.createElement("div");
+              list.className = "grade-list";
+              grades.forEach(function (g) {
+                const chip = document.createElement("button");
+                chip.type = "button";
+                chip.className = "grade-chip";
+                chip.style.color = gradeColor(Number(g.value));
+                chip.textContent = String(g.value) + " ";
+                const x = document.createElement("span");
+                x.textContent = "×";
+                chip.appendChild(x);
+                chip.addEventListener("click", function () {
+                  gradesMap[s.name] = subjectGrades(s.name).filter(function (item) { return item.id !== g.id; });
+                  safeJsonSet(K_GRADES, gradesMap);
+                  renderAll();
+                });
+                list.appendChild(chip);
+              });
+              row.appendChild(list);
+            }
+
+            box.appendChild(row);
+          });
+        }
+
+        function renderNotes() {
+          const select = document.getElementById("noteSubjectSelect");
+          const currentVal = select.value;
+          select.textContent = "";
+          activeSubjects().forEach(function (s) {
+            const opt = document.createElement("option");
+            opt.value = s.name;
+            opt.textContent = s.name;
+            select.appendChild(opt);
+          });
+          const other = document.createElement("option");
+          other.value = "Другое";
+          other.textContent = "Другое";
+          select.appendChild(other);
+          if (currentVal && Array.from(select.options).some(function (o) { return o.value === currentVal; })) {
+            select.value = currentVal;
+          }
+          if (!document.getElementById("noteDateInput").value) {
+            document.getElementById("noteDateInput").value = selectedDate || todayIso;
+          }
+
+          const box = document.getElementById("notesList");
+          box.textContent = "";
+          const sorted = notesArr.slice().sort(function (a, b) {
+            return String(a.date).localeCompare(String(b.date));
+          });
+          if (!sorted.length) {
+            const empty = document.createElement("div");
+            empty.className = "empty-state";
+            empty.textContent = "Заметок пока нет. Добавь дату и напоминание выше.";
+            box.appendChild(empty);
+            return;
+          }
+
+          sorted.forEach(function (n) {
+            const row = document.createElement("div");
+            row.className = "note-row" + (n.date < todayIso ? " past" : "");
+            const left = document.createElement("div");
+            const dEl = document.createElement("div");
+            dEl.className = "note-date";
+            dEl.textContent = formatRuDate(n.date) + " · " + n.date;
+            const sEl = document.createElement("div");
+            sEl.className = "note-subj";
+            sEl.textContent = n.subject || "Другое";
+            const tEl = document.createElement("div");
+            tEl.className = "note-text";
+            tEl.textContent = n.text || "";
+            left.appendChild(dEl);
+            left.appendChild(sEl);
+            left.appendChild(tEl);
+
+            const del = document.createElement("button");
+            del.type = "button";
+            del.className = "del-btn";
+            del.textContent = "Удалить";
+            del.addEventListener("click", function () {
+              notesArr = notesArr.filter(function (item) { return item.id !== n.id; });
+              safeJsonSet(K_NOTES, notesArr);
+              renderAll();
+            });
+
+            row.appendChild(left);
+            row.appendChild(del);
+            box.appendChild(row);
+          });
+        }
+
+        function renderProfile() {
+          const prof = findProfile();
+          const titleEl = document.getElementById("profileTitle");
+          const metaEl = document.getElementById("profileMeta");
+          const name = (prof && prof.name) || (tgUser && tgUser.first_name) || "Профиль студента";
+          titleEl.textContent = name;
+          if (prof) {
+            metaEl.textContent = "Telegram ID " + tgUserId + " · профиль найден";
+          } else if (tgUserId) {
+            metaEl.textContent = "Telegram ID " + tgUserId + " · ручной выбор";
+          } else {
+            metaEl.textContent = "Выбор сохраняется на этом устройстве";
+          }
+
+          const gSelect = document.getElementById("profileGroupSelect");
+          gSelect.textContent = "";
+          getAllGroups().forEach(function (g) {
+            const opt = document.createElement("option");
+            opt.value = g.id;
+            opt.textContent = g.name;
+            gSelect.appendChild(opt);
+          });
+          gSelect.value = selectedGroupId;
+
+          const sSelect = document.getElementById("profileSubSelect");
+          sSelect.textContent = "";
+          const sNames = (cfg.group && cfg.group.subgroup_names) || { "1": "Подгруппа 1", "2": "Подгруппа 2" };
+          [
+            { v: "all", l: "Обе подгруппы (все пары)" },
+            { v: "1", l: sNames["1"] || "Подгруппа 1" },
+            { v: "2", l: sNames["2"] || "Подгруппа 2" },
+          ].forEach(function (o) {
+            const opt = document.createElement("option");
+            opt.value = o.v;
+            opt.textContent = o.l;
+            sSelect.appendChild(opt);
+          });
+          sSelect.value = selectedSub;
+
+          const resetBtn = document.getElementById("resetToProfileBtn");
+          resetBtn.classList.toggle("hidden", !prof);
+
+          const tBox = document.getElementById("teachersList");
+          tBox.textContent = "";
+          const subjects = activeSubjects();
+          if (!subjects.length) {
+            const empty = document.createElement("div");
+            empty.className = "empty-state";
+            empty.textContent = "Список преподавателей пуст.";
+            tBox.appendChild(empty);
+          } else {
+            subjects.forEach(function (s) {
+              const row = document.createElement("div");
+              row.className = "teacher-row";
+              const sEl = document.createElement("div");
+              sEl.className = "teacher-subj";
+              sEl.textContent = s.name;
+              const tEl = document.createElement("div");
+              tEl.className = "teacher-name";
+              tEl.textContent = s.teacher || "Не указан";
+              row.appendChild(sEl);
+              row.appendChild(tEl);
+              tBox.appendChild(row);
+            });
+          }
+        }
+
+        function renderAll() {
+          renderHeader();
+          renderNextCard();
+          renderControls();
+          renderDayTabs();
+          renderLessons();
+          renderGrades();
+          renderNotes();
+          renderProfile();
+          document.getElementById("viewSchedule").classList.toggle("hidden", activeTab !== "schedule");
+          document.getElementById("viewGrades").classList.toggle("hidden", activeTab !== "grades");
+          document.getElementById("viewNotes").classList.toggle("hidden", activeTab !== "notes");
+          document.getElementById("viewProfile").classList.toggle("hidden", activeTab !== "profile");
+          document.getElementById("navSchedule").classList.toggle("active", activeTab === "schedule");
+          document.getElementById("navGrades").classList.toggle("active", activeTab === "grades");
+          document.getElementById("navNotes").classList.toggle("active", activeTab === "notes");
+          document.getElementById("navProfile").classList.toggle("active", activeTab === "profile");
+        }
+
+        // Event bindings
+        document.querySelectorAll("#weekSwitch .seg-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            selectedWeek = btn.getAttribute("data-week");
+            selectedDate = "";
+            renderAll();
+          });
+        });
+
+        document.getElementById("btnToday").addEventListener("click", function () {
+          selectedDate = todayIso;
+          selectedWeek = getWeekKind(todayIso, cfg.group.anchor_monday_iso);
+          const d = jsDayToId(now.getDay());
+          selectedDay = d === "sun" ? "mon" : d;
+          renderAll();
+        });
+
+        document.getElementById("btnTomorrow").addEventListener("click", function () {
+          selectedDate = tomorrowIso;
+          selectedWeek = getWeekKind(tomorrowIso, cfg.group.anchor_monday_iso);
+          const d = jsDayToId(tomorrowDate.getDay());
+          selectedDay = d === "sun" ? "mon" : d;
+          renderAll();
+        });
+
+        document.getElementById("datePicker").addEventListener("change", function (e) {
+          const val = e.target.value;
+          if (!val) return;
+          selectedDate = val;
+          selectedWeek = getWeekKind(val, cfg.group.anchor_monday_iso);
+          const p = val.split("-").map(Number);
+          const d = jsDayToId(new Date(p[0], p[1] - 1, p[2]).getDay());
+          selectedDay = d === "sun" ? "mon" : d;
+          renderAll();
+        });
+
+        document.querySelectorAll("#subgroupBar .sub-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            selectedSub = btn.getAttribute("data-sub");
+            safeSet(K_SUB, selectedSub);
+            renderAll();
+          });
+        });
+
+        document.getElementById("addNoteBtn").addEventListener("click", function () {
+          const dateVal = document.getElementById("noteDateInput").value;
+          const subjVal = document.getElementById("noteSubjectSelect").value || "Другое";
+          const textVal = document.getElementById("noteTextInput").value.trim();
+          if (!dateVal || !textVal) return;
+          notesArr.push({
+            id: "n_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+            date: dateVal,
+            subject: subjVal,
+            text: textVal,
+          });
+          safeJsonSet(K_NOTES, notesArr);
+          document.getElementById("noteTextInput").value = "";
+          renderAll();
+        });
+
+        document.getElementById("profileGroupSelect").addEventListener("change", function (e) {
+          selectedGroupId = e.target.value;
+          safeSet(K_GROUP, selectedGroupId);
+          renderAll();
+        });
+
+        document.getElementById("profileSubSelect").addEventListener("change", function (e) {
+          selectedSub = e.target.value;
+          safeSet(K_SUB, selectedSub);
+          renderAll();
+        });
+
+        document.getElementById("resetToProfileBtn").addEventListener("click", function () {
+          const prof = findProfile();
+          if (!prof) return;
+          selectedGroupId = prof.group_id || getAllGroups()[0].id;
+          selectedSub = prof.subgroup || "all";
+          safeSet(K_GROUP, selectedGroupId);
+          safeSet(K_SUB, selectedSub);
+          renderAll();
+        });
+
+        document.getElementById("navSchedule").addEventListener("click", function () { activeTab = "schedule"; renderAll(); });
+        document.getElementById("navGrades").addEventListener("click", function () { activeTab = "grades"; renderAll(); });
+        document.getElementById("navNotes").addEventListener("click", function () { activeTab = "notes"; renderAll(); });
+        document.getElementById("navProfile").addEventListener("click", function () { activeTab = "profile"; renderAll(); });
+
+        renderAll();
+
+        if (window.location.protocol === "https:" || window.location.protocol === "http:") {
+          fetch("./schedule.json", { cache: "no-store" })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (fresh) {
+              if (fresh && fresh.group && Array.isArray(fresh.lessons)) {
+                cfg = fresh;
+                const sel = initUserSelection();
+                selectedGroupId = sel.groupId;
+                selectedSub = sel.subgroup;
+                selectedWeek = selectedDate
+                  ? getWeekKind(selectedDate, cfg.group.anchor_monday_iso)
+                  : selectedWeek;
+                renderAll();
+              }
+            })
+            .catch(function () {});
+        }
+      })();
+    </script>
+  </body>
+</html>
