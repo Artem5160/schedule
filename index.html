@@ -796,7 +796,7 @@
     </style>
   </head>
   <body>
-    <main class="app">
+    <main id="appMain" class="app hidden">
       <header class="header">
         <div class="title-wrap">
           <h1 id="groupTitle" class="group-title">Расписание</h1>
@@ -908,7 +908,7 @@
     </main>
 
     <!-- Bottom navigation -->
-    <nav class="bottom-nav" aria-label="Разделы">
+    <nav id="bottomNav" class="bottom-nav hidden" aria-label="Разделы">
       <div class="bottom-inner">
         <button id="navSchedule" type="button" class="nav-btn active">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -973,8 +973,7 @@
         </div>
         <p id="authError" class="auth-error hidden"></p>
         <button id="authSubmitBtn" type="button" class="primary-btn" style="width:100%">Войти</button>
-        <button id="authGuestBtn" type="button" class="secondary-btn" style="width:100%">Продолжить без профиля</button>
-        <p class="auth-hint">Узнать свой ID можно командой /id в чате с ботом.</p>
+        <p class="auth-hint">Доступ только по Telegram ID из profiles.json. Узнать свой ID можно командой /id в чате с ботом.</p>
       </div>
     </div>
 
@@ -2181,7 +2180,7 @@
         const tgUserId = tgUser && tgUser.id ? String(tgUser.id) : "";
 
         const K_THEME = "miniapp_theme_v1";
-        const K_AUTH = "miniapp_auth_v1";
+        const K_AUTH = "miniapp_auth_v2";
         const K_GROUP = "miniapp_group_v2";
         const K_SUB = "miniapp_subgroup_v2";
         const K_GRADES = "miniapp_grades_v1";
@@ -2331,8 +2330,8 @@
 
         function readSavedAuth() {
           const saved = safeJsonGet(K_AUTH, null);
-          if (saved && (saved.mode === "guest" || (saved.mode === "id" && saved.id))) {
-            return { mode: saved.mode, id: String(saved.id || "").trim() };
+          if (saved && saved.mode === "id" && saved.id) {
+            return { mode: "id", id: String(saved.id).trim() };
           }
           return null;
         }
@@ -2350,6 +2349,9 @@
         }
 
         let authState = readSavedAuth();
+        if (authState && getProfilesList().length > 0 && !findProfileById(authState.id)) {
+          persistAuth(null);
+        }
         if (!authState && tgUserId && findProfileById(tgUserId)) {
           persistAuth({ mode: "id", id: tgUserId });
         }
@@ -2906,6 +2908,8 @@
           const gate = document.getElementById("authGate");
           const shouldShow = !authState;
           gate.classList.toggle("hidden", !shouldShow);
+          document.getElementById("appMain").classList.toggle("hidden", shouldShow);
+          document.getElementById("bottomNav").classList.toggle("hidden", shouldShow);
           if (!shouldShow) return;
           const grpName = (cfg.group && cfg.group.group_name) || "11004126";
           document.getElementById("authSub").textContent =
@@ -2924,16 +2928,11 @@
         function renderProfile() {
           const prof = findProfile();
           const displayId = authState && authState.mode === "id" ? authState.id : tgUserId;
-          const isGuest = authState && authState.mode === "guest";
           const titleEl = document.getElementById("profileTitle");
           const metaEl = document.getElementById("profileMeta");
-          const name = isGuest
-            ? "Гостевой режим"
-            : (prof && prof.name) || (tgUser && tgUser.first_name) || "Профиль студента";
+          const name = (prof && prof.name) || (tgUser && tgUser.first_name) || "Профиль студента";
           titleEl.textContent = name;
-          if (isGuest) {
-            metaEl.textContent = displayId ? "ID " + displayId + " · без профиля" : "Вход без привязки ID";
-          } else if (prof) {
+          if (prof) {
             const roleLabel = String(prof.role || "user").toLowerCase() === "admin" ? "Админ" : "Пользователь";
             metaEl.textContent = "ID " + displayId + " · " + roleLabel;
           } else if (displayId) {
@@ -3123,22 +3122,24 @@
             return;
           }
           const profiles = getProfilesList();
+          if (profiles.length === 0) {
+            showAuthError("Список профилей пуст. Добавь хотя бы один Telegram ID в profiles.json.");
+            return;
+          }
           const matched = findProfileById(raw);
-          if (profiles.length > 0 && !matched) {
-            showAuthError("ID не найден в profiles.json. Отправь его администратору или войди без профиля.");
+          if (!matched) {
+            showAuthError("ID не найден в profiles.json. Отправь его администратору.");
             return;
           }
           showAuthError("");
           persistAuth({ mode: "id", id: raw });
-          if (matched) {
-            if (matched.group_id && getAllGroups().some(function (g) { return g.id === matched.group_id; })) {
-              selectedGroupId = matched.group_id;
-              safeSet(K_GROUP, selectedGroupId);
-            }
-            if (matched.subgroup) {
-              selectedSub = matched.subgroup;
-              safeSet(K_SUB, selectedSub);
-            }
+          if (matched.group_id && getAllGroups().some(function (g) { return g.id === matched.group_id; })) {
+            selectedGroupId = matched.group_id;
+            safeSet(K_GROUP, selectedGroupId);
+          }
+          if (matched.subgroup) {
+            selectedSub = matched.subgroup;
+            safeSet(K_SUB, selectedSub);
           }
           renderAll();
         }
@@ -3151,11 +3152,6 @@
           if (!tgUserId) return;
           document.getElementById("authIdInput").value = tgUserId;
           showAuthError("");
-        });
-        document.getElementById("authGuestBtn").addEventListener("click", function () {
-          showAuthError("");
-          persistAuth({ mode: "guest", id: tgUserId || "" });
-          renderAll();
         });
         document.getElementById("logoutBtn").addEventListener("click", function () {
           persistAuth(null);
@@ -3176,8 +3172,14 @@
             if (!raw || authState) return;
             try {
               const parsed = JSON.parse(raw);
-              if (parsed && (parsed.mode === "guest" || (parsed.mode === "id" && parsed.id))) {
-                persistAuth({ mode: parsed.mode, id: String(parsed.id || "").trim() });
+              if (parsed && parsed.mode === "id" && parsed.id) {
+                const candidate = String(parsed.id).trim();
+                const list = getProfilesList();
+                if (list.length > 0 && !findProfileById(candidate)) {
+                  persistAuth(null);
+                  return;
+                }
+                persistAuth({ mode: "id", id: candidate });
                 const sel = initUserSelection();
                 selectedGroupId = sel.groupId;
                 selectedSub = sel.subgroup;
@@ -3194,15 +3196,26 @@
           ]).then(function (results) {
             const freshCfg = results[0];
             const freshProf = results[1];
+            let profilesLoaded = false;
             if (freshProf) {
-              if (Array.isArray(freshProf)) profilesData = freshProf;
-              else if (Array.isArray(freshProf.profiles)) profilesData = freshProf.profiles;
+              if (Array.isArray(freshProf)) { profilesData = freshProf; profilesLoaded = true; }
+              else if (Array.isArray(freshProf.profiles)) { profilesData = freshProf.profiles; profilesLoaded = true; }
             }
             if (freshCfg && freshCfg.group && Array.isArray(freshCfg.lessons)) {
               cfg = freshCfg;
             }
-            if (!authState && tgUserId && findProfileById(tgUserId)) {
-              persistAuth({ mode: "id", id: tgUserId });
+            if (profilesLoaded) {
+              if (authState && !findProfileById(authState.id)) {
+                const rejectedId = authState.id;
+                persistAuth(null);
+                showAuthError(
+                  profilesData.length === 0
+                    ? "Список профилей пуст. Добавь хотя бы один Telegram ID в profiles.json."
+                    : "ID " + rejectedId + " не найден в profiles.json. Доступ закрыт."
+                );
+              } else if (!authState && tgUserId && findProfileById(tgUserId)) {
+                persistAuth({ mode: "id", id: tgUserId });
+              }
             }
             const sel = initUserSelection();
             selectedGroupId = sel.groupId;
