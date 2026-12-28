@@ -724,6 +724,74 @@
       .key-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
       .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
 
+      /* Auth gate */
+      .auth-gate {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        background: var(--bg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px 16px;
+      }
+      .auth-card {
+        width: 100%;
+        max-width: 380px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 22px 20px;
+        box-shadow: var(--shadow-sm);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .auth-title {
+        margin: 0;
+        font-family: "Manrope", system-ui, sans-serif;
+        font-size: 20px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: var(--text);
+      }
+      .auth-sub {
+        margin: 0;
+        font-size: 13px;
+        line-height: 1.45;
+        color: var(--text-3);
+      }
+      .auth-detected {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 8px 10px;
+        border-radius: 8px;
+        background: var(--accent-soft);
+        border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+        font-size: 12px;
+        color: var(--text-2);
+      }
+      .auth-detected code {
+        font-family: "JetBrains Mono", monospace;
+        font-weight: 600;
+        color: var(--accent);
+      }
+      .auth-error {
+        margin: 0;
+        font-size: 12px;
+        line-height: 1.4;
+        color: var(--danger);
+      }
+      .auth-hint {
+        margin: 2px 0 0;
+        font-size: 11.5px;
+        line-height: 1.4;
+        color: var(--text-3);
+        text-align: center;
+      }
+
       .hidden { display: none !important; }
     </style>
   </head>
@@ -830,11 +898,12 @@
             <select id="profileSubSelect" class="select" style="width:100%"></select>
           </div>
           <button id="resetToProfileBtn" type="button" class="secondary-btn hidden">Сбросить к моему профилю по ID</button>
+          <button id="logoutBtn" type="button" class="secondary-btn">Сменить ID / выйти</button>
         </div>
 
         <h2 class="section-heading">Преподаватели группы</h2>
         <section id="teachersList" class="surface"></section>
-        <p class="hint">Выбор группы, подгруппы, оценки и заметки сохраняются на этом устройстве и не видны другим участникам.</p>
+        <p class="hint">Вход по ID, выбор группы, подгруппы, оценки и заметки сохраняются на этом устройстве и не сбрасываются при перезапуске.</p>
       </section>
     </main>
 
@@ -884,6 +953,28 @@
         <div class="modal-actions">
           <button id="gradeModalCancel" type="button" class="secondary-btn">Закрыть</button>
         </div>
+      </div>
+    </div>
+
+    <!-- Persistent ID login gate -->
+    <div id="authGate" class="auth-gate hidden" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+      <div class="auth-card">
+        <div>
+          <h2 id="authTitle" class="auth-title">Вход в расписание</h2>
+          <p id="authSub" class="auth-sub">Введи свой Telegram ID один раз — вход сохранится автоматически и не будет вылетать.</p>
+        </div>
+        <div id="authDetectedRow" class="auth-detected hidden">
+          <span>Твой ID: <code id="authDetectedVal"></code></span>
+          <button id="authUseDetectedBtn" type="button" class="text-action" style="color:var(--accent);font-weight:600">Подставить</button>
+        </div>
+        <div>
+          <label class="field-label" for="authIdInput">Telegram ID</label>
+          <input id="authIdInput" type="text" inputmode="numeric" autocomplete="off" class="input" style="width:100%;font-family:'JetBrains Mono',monospace" placeholder="Например: 123456789" />
+        </div>
+        <p id="authError" class="auth-error hidden"></p>
+        <button id="authSubmitBtn" type="button" class="primary-btn" style="width:100%">Войти</button>
+        <button id="authGuestBtn" type="button" class="secondary-btn" style="width:100%">Продолжить без профиля</button>
+        <p class="auth-hint">Узнать свой ID можно командой /id в чате с ботом.</p>
       </div>
     </div>
 
@@ -2090,6 +2181,7 @@
         const tgUserId = tgUser && tgUser.id ? String(tgUser.id) : "";
 
         const K_THEME = "miniapp_theme_v1";
+        const K_AUTH = "miniapp_auth_v1";
         const K_GROUP = "miniapp_group_v2";
         const K_SUB = "miniapp_subgroup_v2";
         const K_GRADES = "miniapp_grades_v1";
@@ -2101,6 +2193,9 @@
         function safeSet(key, val) {
           try { localStorage.setItem(key, val); } catch (_) {}
         }
+        function safeRemove(key) {
+          try { localStorage.removeItem(key); } catch (_) {}
+        }
         function safeJsonGet(key, fallback) {
           const raw = safeGet(key);
           if (!raw) return fallback;
@@ -2108,6 +2203,30 @@
         }
         function safeJsonSet(key, val) {
           safeSet(key, JSON.stringify(val));
+        }
+
+        function hasCloudStorage() {
+          return Boolean(
+            tg &&
+            tg.CloudStorage &&
+            (!tg.isVersionAtLeast || tg.isVersionAtLeast("6.9"))
+          );
+        }
+        function cloudGet(key, cb) {
+          if (!hasCloudStorage()) { cb(null); return; }
+          try {
+            tg.CloudStorage.getItem(key, function (err, val) {
+              cb(err ? null : (val || null));
+            });
+          } catch (_) { cb(null); }
+        }
+        function cloudSet(key, val) {
+          if (!hasCloudStorage()) return;
+          try { tg.CloudStorage.setItem(key, val); } catch (_) {}
+        }
+        function cloudRemove(key) {
+          if (!hasCloudStorage()) return;
+          try { tg.CloudStorage.removeItem(key); } catch (_) {}
         }
 
         function applyTheme(mode) {
@@ -2198,12 +2317,52 @@
           return [mainGroup];
         }
 
-        function findProfile() {
-          if (!tgUserId) return null;
-          const list = profilesData.length > 0
+        function getProfilesList() {
+          return profilesData.length > 0
             ? profilesData
             : (Array.isArray(cfg.profiles) ? cfg.profiles : []);
-          return list.find(function (p) { return String(p.id).trim() === tgUserId; }) || null;
+        }
+
+        function findProfileById(id) {
+          const clean = String(id || "").trim();
+          if (!clean) return null;
+          return getProfilesList().find(function (p) { return String(p.id).trim() === clean; }) || null;
+        }
+
+        function readSavedAuth() {
+          const saved = safeJsonGet(K_AUTH, null);
+          if (saved && (saved.mode === "guest" || (saved.mode === "id" && saved.id))) {
+            return { mode: saved.mode, id: String(saved.id || "").trim() };
+          }
+          return null;
+        }
+
+        function persistAuth(state) {
+          authState = state;
+          if (state) {
+            const raw = JSON.stringify(state);
+            safeSet(K_AUTH, raw);
+            cloudSet(K_AUTH, raw);
+          } else {
+            safeRemove(K_AUTH);
+            cloudRemove(K_AUTH);
+          }
+        }
+
+        let authState = readSavedAuth();
+        if (!authState && tgUserId && findProfileById(tgUserId)) {
+          persistAuth({ mode: "id", id: tgUserId });
+        }
+
+        function currentLoginId() {
+          if (authState && authState.mode === "id" && authState.id) return authState.id;
+          return tgUserId || "";
+        }
+
+        function findProfile() {
+          if (authState && authState.mode === "guest") return null;
+          const id = currentLoginId();
+          return id ? findProfileById(id) : null;
         }
 
         function initUserSelection() {
@@ -2743,21 +2902,46 @@
           });
         }
 
+        function renderAuthGate() {
+          const gate = document.getElementById("authGate");
+          const shouldShow = !authState;
+          gate.classList.toggle("hidden", !shouldShow);
+          if (!shouldShow) return;
+          const grpName = (cfg.group && cfg.group.group_name) || "11004126";
+          document.getElementById("authSub").textContent =
+            "Группа " + grpName + ". Введи свой Telegram ID один раз — вход сохранится автоматически.";
+          const detRow = document.getElementById("authDetectedRow");
+          if (tgUserId) {
+            detRow.classList.remove("hidden");
+            document.getElementById("authDetectedVal").textContent = tgUserId;
+            const inp = document.getElementById("authIdInput");
+            if (!inp.value) inp.value = tgUserId;
+          } else {
+            detRow.classList.add("hidden");
+          }
+        }
+
         function renderProfile() {
           const prof = findProfile();
+          const displayId = authState && authState.mode === "id" ? authState.id : tgUserId;
+          const isGuest = authState && authState.mode === "guest";
           const titleEl = document.getElementById("profileTitle");
           const metaEl = document.getElementById("profileMeta");
-          const name = (prof && prof.name) || (tgUser && tgUser.first_name) || "Профиль студента";
+          const name = isGuest
+            ? "Гостевой режим"
+            : (prof && prof.name) || (tgUser && tgUser.first_name) || "Профиль студента";
           titleEl.textContent = name;
-          if (prof) {
+          if (isGuest) {
+            metaEl.textContent = displayId ? "ID " + displayId + " · без профиля" : "Вход без привязки ID";
+          } else if (prof) {
             const roleLabel = String(prof.role || "user").toLowerCase() === "admin" ? "Админ" : "Пользователь";
-            metaEl.textContent = "ID " + tgUserId + " · " + roleLabel;
-          } else if (tgUserId) {
-            metaEl.textContent = "ID " + tgUserId + " · Пользователь";
+            metaEl.textContent = "ID " + displayId + " · " + roleLabel;
+          } else if (displayId) {
+            metaEl.textContent = "ID " + displayId + " · Пользователь";
           } else {
             metaEl.textContent = "Выбор сохраняется на этом устройстве";
           }
-          document.getElementById("copyIdBtn").classList.toggle("hidden", !tgUserId);
+          document.getElementById("copyIdBtn").classList.toggle("hidden", !displayId);
 
           const gSelect = document.getElementById("profileGroupSelect");
           gSelect.textContent = "";
@@ -2813,6 +2997,7 @@
         }
 
         function renderAll() {
+          renderAuthGate();
           renderHeader();
           renderNextCard();
           renderControls();
@@ -2904,10 +3089,11 @@
         });
 
         document.getElementById("copyIdBtn").addEventListener("click", function () {
-          if (!tgUserId) return;
+          const idToCopy = (authState && authState.mode === "id" && authState.id) || tgUserId;
+          if (!idToCopy) return;
           const btn = document.getElementById("copyIdBtn");
           if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(tgUserId).then(function () {
+            navigator.clipboard.writeText(idToCopy).then(function () {
               btn.textContent = "Скопировано";
               setTimeout(function () { btn.textContent = "Копировать ID"; }, 1600);
             }).catch(function () {});
@@ -2924,12 +3110,82 @@
           renderAll();
         });
 
+        function showAuthError(msg) {
+          const el = document.getElementById("authError");
+          el.textContent = msg;
+          el.classList.toggle("hidden", !msg);
+        }
+
+        function tryLoginWithId() {
+          const raw = document.getElementById("authIdInput").value.trim().replace(/\s+/g, "");
+          if (!/^\d{5,15}$/.test(raw)) {
+            showAuthError("Введи числовой Telegram ID (только цифры, например 123456789).");
+            return;
+          }
+          const profiles = getProfilesList();
+          const matched = findProfileById(raw);
+          if (profiles.length > 0 && !matched) {
+            showAuthError("ID не найден в profiles.json. Отправь его администратору или войди без профиля.");
+            return;
+          }
+          showAuthError("");
+          persistAuth({ mode: "id", id: raw });
+          if (matched) {
+            if (matched.group_id && getAllGroups().some(function (g) { return g.id === matched.group_id; })) {
+              selectedGroupId = matched.group_id;
+              safeSet(K_GROUP, selectedGroupId);
+            }
+            if (matched.subgroup) {
+              selectedSub = matched.subgroup;
+              safeSet(K_SUB, selectedSub);
+            }
+          }
+          renderAll();
+        }
+
+        document.getElementById("authSubmitBtn").addEventListener("click", tryLoginWithId);
+        document.getElementById("authIdInput").addEventListener("keydown", function (e) {
+          if (e.key === "Enter") { e.preventDefault(); tryLoginWithId(); }
+        });
+        document.getElementById("authUseDetectedBtn").addEventListener("click", function () {
+          if (!tgUserId) return;
+          document.getElementById("authIdInput").value = tgUserId;
+          showAuthError("");
+        });
+        document.getElementById("authGuestBtn").addEventListener("click", function () {
+          showAuthError("");
+          persistAuth({ mode: "guest", id: tgUserId || "" });
+          renderAll();
+        });
+        document.getElementById("logoutBtn").addEventListener("click", function () {
+          persistAuth(null);
+          showAuthError("");
+          document.getElementById("authIdInput").value = tgUserId || "";
+          renderAll();
+        });
+
         document.getElementById("navSchedule").addEventListener("click", function () { activeTab = "schedule"; renderAll(); });
         document.getElementById("navGrades").addEventListener("click", function () { activeTab = "grades"; renderAll(); });
         document.getElementById("navNotes").addEventListener("click", function () { activeTab = "notes"; renderAll(); });
         document.getElementById("navProfile").addEventListener("click", function () { activeTab = "profile"; renderAll(); });
 
         renderAll();
+
+        if (!authState) {
+          cloudGet(K_AUTH, function (raw) {
+            if (!raw || authState) return;
+            try {
+              const parsed = JSON.parse(raw);
+              if (parsed && (parsed.mode === "guest" || (parsed.mode === "id" && parsed.id))) {
+                persistAuth({ mode: parsed.mode, id: String(parsed.id || "").trim() });
+                const sel = initUserSelection();
+                selectedGroupId = sel.groupId;
+                selectedSub = sel.subgroup;
+                renderAll();
+              }
+            } catch (_) {}
+          });
+        }
 
         if (window.location.protocol === "https:" || window.location.protocol === "http:") {
           Promise.all([
@@ -2944,6 +3200,9 @@
             }
             if (freshCfg && freshCfg.group && Array.isArray(freshCfg.lessons)) {
               cfg = freshCfg;
+            }
+            if (!authState && tgUserId && findProfileById(tgUserId)) {
+              persistAuth({ mode: "id", id: tgUserId });
             }
             const sel = initUserSelection();
             selectedGroupId = sel.groupId;
