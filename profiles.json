@@ -1,10 +1,6 @@
 {
   "_comment": "group_id: \"11004126\" или id доп. группы. subgroup: \"1\", \"2\" или \"all\".",
   "profiles": [
-    {
-      "id": "5060968443",
-      "group_id": "11004126",
-      "subgroup": "1"
-    }
+
   ]
 }
