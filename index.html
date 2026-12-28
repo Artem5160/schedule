@@ -272,6 +272,7 @@
       .sub-row {
         display: inline-flex;
         align-items: center;
+        flex-wrap: wrap;
         gap: 2px;
         padding: 2px;
         border-radius: 8px;
@@ -614,6 +615,23 @@
         color: var(--text-3);
         margin-top: 2px;
       }
+      .profile-kv-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .profile-kv {
+        padding: 9px 11px;
+        border-radius: 8px;
+        background: var(--surface-2);
+        border: 1px solid var(--border-subtle);
+      }
+      .profile-kv-val {
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--text);
+        font-variant-numeric: tabular-nums;
+      }
       .section-heading {
         font-family: "Manrope", sans-serif;
         font-size: 14px;
@@ -839,7 +857,9 @@
             <input id="datePicker" type="date" class="date-input" aria-label="Выбрать дату" />
           </div>
 
-          <div id="subgroupBar" class="sub-row hidden">
+          <div id="groupViewBar" class="sub-row hidden" aria-label="Группа для просмотра"></div>
+
+          <div id="subgroupBar" class="sub-row hidden" aria-label="Подгруппа для просмотра">
             <button type="button" class="sub-btn" data-sub="all">Все</button>
             <button type="button" class="sub-btn" data-sub="1"></button>
             <button type="button" class="sub-btn" data-sub="2"></button>
@@ -889,21 +909,22 @@
               <button id="copyIdBtn" type="button" class="text-action hidden">Копировать ID</button>
             </div>
           </div>
-          <div>
-            <label class="field-label" for="profileGroupSelect">Моя группа</label>
-            <select id="profileGroupSelect" class="select" style="width:100%"></select>
+          <div class="profile-kv-grid">
+            <div class="profile-kv">
+              <span class="field-label" style="margin-bottom:2px">Моя группа</span>
+              <div id="profileGroupVal" class="profile-kv-val">—</div>
+            </div>
+            <div class="profile-kv">
+              <span class="field-label" style="margin-bottom:2px">Моя подгруппа</span>
+              <div id="profileSubVal" class="profile-kv-val">—</div>
+            </div>
           </div>
-          <div>
-            <label class="field-label" for="profileSubSelect">Моя подгруппа</label>
-            <select id="profileSubSelect" class="select" style="width:100%"></select>
-          </div>
-          <button id="resetToProfileBtn" type="button" class="secondary-btn hidden">Сбросить к моему профилю по ID</button>
           <button id="logoutBtn" type="button" class="secondary-btn">Сменить ID / выйти</button>
         </div>
 
         <h2 class="section-heading">Преподаватели группы</h2>
         <section id="teachersList" class="surface"></section>
-        <p class="hint">Вход по ID, выбор группы, подгруппы, оценки и заметки сохраняются на этом устройстве и не сбрасываются при перезапуске.</p>
+        <p class="hint">Группа и подгруппа задаются администратором в profiles.json. В расписании можно временно посмотреть любую группу или подгруппу. Оценки и заметки сохраняются на этом устройстве.</p>
       </section>
     </main>
 
@@ -2182,8 +2203,6 @@
 
         const K_THEME = "miniapp_theme_v1";
         const K_AUTH = "miniapp_auth_v2";
-        const K_GROUP = "miniapp_group_v2";
-        const K_SUB = "miniapp_subgroup_v2";
         const K_GRADES = "miniapp_grades_v1";
         const K_NOTES = "miniapp_notes_v1";
 
@@ -2381,21 +2400,19 @@
           return id ? findProfileById(id) : null;
         }
 
-        function initUserSelection() {
+        function getProfileHome() {
           const groups = getAllGroups();
           const prof = findProfile();
-          let grp = safeGet(K_GROUP);
-          let sub = safeGet(K_SUB);
-          if (!grp) grp = prof && prof.group_id ? normalizeGroupId(prof.group_id) : groups[0].id;
-          else grp = normalizeGroupId(grp);
+          let grp = prof && prof.group_id ? normalizeGroupId(prof.group_id) : groups[0].id;
           if (!groups.some(function (g) { return g.id === grp; })) grp = groups[0].id;
-          if (!sub) sub = prof && prof.subgroup ? prof.subgroup : "all";
+          const sub = prof && prof.subgroup ? prof.subgroup : "all";
           return { groupId: grp, subgroup: sub };
         }
 
-        const initialSel = initUserSelection();
+        const initialSel = getProfileHome();
         let selectedGroupId = initialSel.groupId;
         let selectedSub = initialSel.subgroup;
+        let userPeekingView = false;
         let gradesMap = safeJsonGet(K_GRADES, {}); // { [subjectName]: [{ id, value, date }] }
         let notesArr = safeJsonGet(K_NOTES, []);   // [{ id, date, subject, text }]
 
@@ -2415,8 +2432,14 @@
           return groups.find(function (g) { return g.id === selectedGroupId; }) || groups[0];
         }
 
+        function homeGroup() {
+          const groups = getAllGroups();
+          const homeId = getProfileHome().groupId;
+          return groups.find(function (g) { return g.id === homeId; }) || groups[0];
+        }
+
         function activeSubjects() {
-          const grp = activeGroup();
+          const grp = homeGroup();
           const map = new Map();
           (grp.subjects || []).forEach(function (s) {
             if (s && s.name) map.set(s.name, s.teacher || "");
@@ -2556,6 +2579,27 @@
           document.getElementById("btnToday").classList.toggle("active", selectedDate === todayIso);
           document.getElementById("btnTomorrow").classList.toggle("active", selectedDate === tomorrowIso);
           document.getElementById("datePicker").value = selectedDate;
+
+          const grpBar = document.getElementById("groupViewBar");
+          const groups = getAllGroups();
+          if (groups.length > 1) {
+            grpBar.classList.remove("hidden");
+            grpBar.textContent = "";
+            groups.forEach(function (g) {
+              const btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = "sub-btn" + (g.id === selectedGroupId ? " active" : "");
+              btn.textContent = g.name;
+              btn.addEventListener("click", function () {
+                selectedGroupId = g.id;
+                userPeekingView = true;
+                renderAll();
+              });
+              grpBar.appendChild(btn);
+            });
+          } else {
+            grpBar.classList.add("hidden");
+          }
 
           const subBar = document.getElementById("subgroupBar");
           if (cfg.group && cfg.group.use_subgroups) {
@@ -2957,33 +3001,16 @@
           }
           document.getElementById("copyIdBtn").classList.toggle("hidden", !displayId);
 
-          const gSelect = document.getElementById("profileGroupSelect");
-          gSelect.textContent = "";
-          getAllGroups().forEach(function (g) {
-            const opt = document.createElement("option");
-            opt.value = g.id;
-            opt.textContent = g.name;
-            gSelect.appendChild(opt);
-          });
-          gSelect.value = selectedGroupId;
-
-          const sSelect = document.getElementById("profileSubSelect");
-          sSelect.textContent = "";
+          const home = getProfileHome();
+          const hGroup = homeGroup();
+          document.getElementById("profileGroupVal").textContent = hGroup.name || home.groupId;
           const sNames = (cfg.group && cfg.group.subgroup_names) || { "1": "Подгруппа 1", "2": "Подгруппа 2" };
-          [
-            { v: "all", l: "Обе подгруппы (все пары)" },
-            { v: "1", l: sNames["1"] || "Подгруппа 1" },
-            { v: "2", l: sNames["2"] || "Подгруппа 2" },
-          ].forEach(function (o) {
-            const opt = document.createElement("option");
-            opt.value = o.v;
-            opt.textContent = o.l;
-            sSelect.appendChild(opt);
-          });
-          sSelect.value = selectedSub;
-
-          const resetBtn = document.getElementById("resetToProfileBtn");
-          resetBtn.classList.toggle("hidden", !prof);
+          document.getElementById("profileSubVal").textContent =
+            home.subgroup === "1"
+              ? (sNames["1"] || "Подгруппа 1")
+              : home.subgroup === "2"
+                ? (sNames["2"] || "Подгруппа 2")
+                : "Обе подгруппы";
 
           const tBox = document.getElementById("teachersList");
           tBox.textContent = "";
@@ -3069,7 +3096,7 @@
         document.querySelectorAll("#subgroupBar .sub-btn").forEach(function (btn) {
           btn.addEventListener("click", function () {
             selectedSub = btn.getAttribute("data-sub");
-            safeSet(K_SUB, selectedSub);
+            userPeekingView = true;
             renderAll();
           });
         });
@@ -3087,18 +3114,6 @@
           });
           safeJsonSet(K_NOTES, notesArr);
           document.getElementById("noteTextInput").value = "";
-          renderAll();
-        });
-
-        document.getElementById("profileGroupSelect").addEventListener("change", function (e) {
-          selectedGroupId = e.target.value;
-          safeSet(K_GROUP, selectedGroupId);
-          renderAll();
-        });
-
-        document.getElementById("profileSubSelect").addEventListener("change", function (e) {
-          selectedSub = e.target.value;
-          safeSet(K_SUB, selectedSub);
           renderAll();
         });
 
@@ -3134,19 +3149,6 @@
           copyText(idToCopy, document.getElementById("copyIdBtn"), "Копировать ID");
         });
 
-        document.getElementById("resetToProfileBtn").addEventListener("click", function () {
-          const prof = findProfile();
-          if (!prof) return;
-          selectedGroupId = normalizeGroupId(prof.group_id);
-          if (!getAllGroups().some(function (g) { return g.id === selectedGroupId; })) {
-            selectedGroupId = getAllGroups()[0].id;
-          }
-          selectedSub = prof.subgroup || "all";
-          safeSet(K_GROUP, selectedGroupId);
-          safeSet(K_SUB, selectedSub);
-          renderAll();
-        });
-
         function showAuthError(msg) {
           const el = document.getElementById("authError");
           el.textContent = msg;
@@ -3171,15 +3173,10 @@
           }
           showAuthError("");
           persistAuth({ mode: "id", id: raw });
-          const targetGroup = normalizeGroupId(matched.group_id);
-          if (getAllGroups().some(function (g) { return g.id === targetGroup; })) {
-            selectedGroupId = targetGroup;
-            safeSet(K_GROUP, selectedGroupId);
-          }
-          if (matched.subgroup) {
-            selectedSub = matched.subgroup;
-            safeSet(K_SUB, selectedSub);
-          }
+          const home = getProfileHome();
+          selectedGroupId = home.groupId;
+          selectedSub = home.subgroup;
+          userPeekingView = false;
           renderAll();
         }
 
@@ -3229,9 +3226,10 @@
                   return;
                 }
                 persistAuth({ mode: "id", id: candidate });
-                const sel = initUserSelection();
+                const sel = getProfileHome();
                 selectedGroupId = sel.groupId;
                 selectedSub = sel.subgroup;
+                userPeekingView = false;
                 renderAll();
               }
             } catch (_) {}
@@ -3266,9 +3264,13 @@
                 persistAuth({ mode: "id", id: tgUserId });
               }
             }
-            const sel = initUserSelection();
-            selectedGroupId = sel.groupId;
-            selectedSub = sel.subgroup;
+            if (!userPeekingView) {
+              const sel = getProfileHome();
+              selectedGroupId = sel.groupId;
+              selectedSub = sel.subgroup;
+            } else if (!getAllGroups().some(function (g) { return g.id === selectedGroupId; })) {
+              selectedGroupId = getProfileHome().groupId;
+            }
             selectedWeek = selectedDate
               ? getWeekKind(selectedDate, cfg.group.anchor_monday_iso)
               : selectedWeek;
