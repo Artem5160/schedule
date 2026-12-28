@@ -114,6 +114,13 @@
         color: var(--text-3);
       }
 
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+
       .icon-btn {
         display: inline-flex;
         align-items: center;
@@ -610,45 +617,6 @@
         margin-bottom: 4px;
         display: block;
       }
-      .profile-meta {
-        font-size: 12px;
-        color: var(--text-3);
-        margin-top: 2px;
-      }
-      .profile-kv-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 8px;
-      }
-      .profile-kv {
-        padding: 9px 11px;
-        border-radius: 8px;
-        background: var(--surface-2);
-        border: 1px solid var(--border-subtle);
-      }
-      .profile-kv-val {
-        font-size: 13.5px;
-        font-weight: 600;
-        color: var(--text);
-        font-variant-numeric: tabular-nums;
-      }
-      .section-heading {
-        font-family: "Manrope", sans-serif;
-        font-size: 14px;
-        font-weight: 700;
-        margin: 16px 2px 8px;
-        color: var(--text);
-      }
-      .teacher-row {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-        padding: 11px 14px;
-        border-top: 1px solid var(--border-subtle);
-      }
-      .teacher-row:first-child { border-top: 0; }
-      .teacher-subj { font-size: 13.5px; font-weight: 600; color: var(--text); }
-      .teacher-name { font-size: 12px; color: var(--text-3); }
       .hint {
         margin: 12px 2px 0;
         font-size: 11.5px;
@@ -670,7 +638,7 @@
         width: 100%;
         max-width: 560px;
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(3, 1fr);
         gap: 4px;
       }
       .nav-btn {
@@ -820,15 +788,24 @@
           <h1 id="groupTitle" class="group-title">Расписание</h1>
           <div id="groupSub" class="group-sub"></div>
         </div>
-        <button id="themeToggle" class="icon-btn" type="button" aria-label="Сменить тему">
-          <svg id="iconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="4"></circle>
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
-          </svg>
-          <svg id="iconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="hidden">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-          </svg>
-        </button>
+        <div class="header-actions">
+          <button id="themeToggle" class="icon-btn" type="button" aria-label="Сменить тему" title="Сменить тему">
+            <svg id="iconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <svg id="iconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" class="hidden">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+          <button id="logoutBtn" class="icon-btn" type="button" aria-label="Сменить ID" title="Сменить ID">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+          </button>
+        </div>
       </header>
 
       <!-- Пары -->
@@ -898,34 +875,6 @@
         </div>
         <section id="notesList" class="surface"></section>
       </section>
-
-      <!-- Профиль -->
-      <section id="viewProfile" class="hidden">
-        <div class="form-card">
-          <div>
-            <div id="profileTitle" style="font-family:'Manrope',sans-serif;font-size:16px;font-weight:700">Профиль студента</div>
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px">
-              <div id="profileMeta" class="profile-meta" style="margin-top:0"></div>
-              <button id="copyIdBtn" type="button" class="text-action hidden">Копировать ID</button>
-            </div>
-          </div>
-          <div class="profile-kv-grid">
-            <div class="profile-kv">
-              <span class="field-label" style="margin-bottom:2px">Моя группа</span>
-              <div id="profileGroupVal" class="profile-kv-val">—</div>
-            </div>
-            <div class="profile-kv">
-              <span class="field-label" style="margin-bottom:2px">Моя подгруппа</span>
-              <div id="profileSubVal" class="profile-kv-val">—</div>
-            </div>
-          </div>
-          <button id="logoutBtn" type="button" class="secondary-btn">Сменить ID / выйти</button>
-        </div>
-
-        <h2 class="section-heading">Преподаватели группы</h2>
-        <section id="teachersList" class="surface"></section>
-        <p class="hint">Группа и подгруппа задаются администратором в profiles.json. В расписании можно временно посмотреть любую группу или подгруппу. Оценки и заметки сохраняются на этом устройстве.</p>
-      </section>
     </main>
 
     <!-- Bottom navigation -->
@@ -954,13 +903,6 @@
             <line x1="8" y1="17" x2="13" y2="17"></line>
           </svg>
           Заметки
-        </button>
-        <button id="navProfile" type="button" class="nav-btn">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-            <circle cx="12" cy="7" r="4"></circle>
-          </svg>
-          Профиль
         </button>
       </div>
     </nav>
@@ -2183,7 +2125,7 @@
   ]
 }</script>
     <script id="embedded-profiles" type="application/json">{
-  "_comment": "role: \"admin\" или \"user\". group_id: \"11004126\" или id доп. группы. subgroup: \"1\", \"2\" или \"all\".",
+  "_comment": "group_id: \"11004126\" или id доп. группы. subgroup: \"1\", \"2\" или \"all\".",
   "profiles": []
 }</script>
     <script>
@@ -2984,59 +2926,6 @@
           }
         }
 
-        function renderProfile() {
-          const prof = findProfile();
-          const displayId = authState && authState.mode === "id" ? authState.id : tgUserId;
-          const titleEl = document.getElementById("profileTitle");
-          const metaEl = document.getElementById("profileMeta");
-          const name = (prof && prof.name) || (tgUser && tgUser.first_name) || "Профиль студента";
-          titleEl.textContent = name;
-          if (prof) {
-            const roleLabel = String(prof.role || "user").toLowerCase() === "admin" ? "Админ" : "Пользователь";
-            metaEl.textContent = "ID " + displayId + " · " + roleLabel;
-          } else if (displayId) {
-            metaEl.textContent = "ID " + displayId + " · Пользователь";
-          } else {
-            metaEl.textContent = "Выбор сохраняется на этом устройстве";
-          }
-          document.getElementById("copyIdBtn").classList.toggle("hidden", !displayId);
-
-          const home = getProfileHome();
-          const hGroup = homeGroup();
-          document.getElementById("profileGroupVal").textContent = hGroup.name || home.groupId;
-          const sNames = (cfg.group && cfg.group.subgroup_names) || { "1": "Подгруппа 1", "2": "Подгруппа 2" };
-          document.getElementById("profileSubVal").textContent =
-            home.subgroup === "1"
-              ? (sNames["1"] || "Подгруппа 1")
-              : home.subgroup === "2"
-                ? (sNames["2"] || "Подгруппа 2")
-                : "Обе подгруппы";
-
-          const tBox = document.getElementById("teachersList");
-          tBox.textContent = "";
-          const subjects = activeSubjects();
-          if (!subjects.length) {
-            const empty = document.createElement("div");
-            empty.className = "empty-state";
-            empty.textContent = "Список преподавателей пуст.";
-            tBox.appendChild(empty);
-          } else {
-            subjects.forEach(function (s) {
-              const row = document.createElement("div");
-              row.className = "teacher-row";
-              const sEl = document.createElement("div");
-              sEl.className = "teacher-subj";
-              sEl.textContent = s.name;
-              const tEl = document.createElement("div");
-              tEl.className = "teacher-name";
-              tEl.textContent = s.teacher || "Не указан";
-              row.appendChild(sEl);
-              row.appendChild(tEl);
-              tBox.appendChild(row);
-            });
-          }
-        }
-
         function renderAll() {
           renderAuthGate();
           renderHeader();
@@ -3046,15 +2935,12 @@
           renderLessons();
           renderGrades();
           renderNotes();
-          renderProfile();
           document.getElementById("viewSchedule").classList.toggle("hidden", activeTab !== "schedule");
           document.getElementById("viewGrades").classList.toggle("hidden", activeTab !== "grades");
           document.getElementById("viewNotes").classList.toggle("hidden", activeTab !== "notes");
-          document.getElementById("viewProfile").classList.toggle("hidden", activeTab !== "profile");
           document.getElementById("navSchedule").classList.toggle("active", activeTab === "schedule");
           document.getElementById("navGrades").classList.toggle("active", activeTab === "grades");
           document.getElementById("navNotes").classList.toggle("active", activeTab === "notes");
-          document.getElementById("navProfile").classList.toggle("active", activeTab === "profile");
         }
 
         // Event bindings
@@ -3144,11 +3030,6 @@
           }
         }
 
-        document.getElementById("copyIdBtn").addEventListener("click", function () {
-          const idToCopy = (authState && authState.mode === "id" && authState.id) || tgUserId;
-          copyText(idToCopy, document.getElementById("copyIdBtn"), "Копировать ID");
-        });
-
         function showAuthError(msg) {
           const el = document.getElementById("authError");
           el.textContent = msg;
@@ -3209,7 +3090,6 @@
         document.getElementById("navSchedule").addEventListener("click", function () { activeTab = "schedule"; renderAll(); });
         document.getElementById("navGrades").addEventListener("click", function () { activeTab = "grades"; renderAll(); });
         document.getElementById("navNotes").addEventListener("click", function () { activeTab = "notes"; renderAll(); });
-        document.getElementById("navProfile").addEventListener("click", function () { activeTab = "profile"; renderAll(); });
 
         renderAll();
 

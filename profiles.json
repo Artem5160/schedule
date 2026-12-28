@@ -1,12 +1,4 @@
 {
-    "_comment": "role: \"admin\" или \"user\". group_id: \"11004126\" или id доп. группы. subgroup: \"1\", \"2\" или \"all\".",
-    "profiles": [
-        {
-            "id": "5060968443",
-            "name": "Асанович Артемий",
-            "role": "admin",
-            "group_id": "11004126",
-            "subgroup": "1"
-        }
-    ]
+  "_comment": "group_id: \"11004126\" или id доп. группы. subgroup: \"1\", \"2\" или \"all\".",
+  "profiles": []
 }
