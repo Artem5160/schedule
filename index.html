@@ -965,7 +965,10 @@
         </div>
         <div id="authDetectedRow" class="auth-detected hidden">
           <span>Твой ID: <code id="authDetectedVal"></code></span>
-          <button id="authUseDetectedBtn" type="button" class="text-action" style="color:var(--accent);font-weight:600">Подставить</button>
+          <div style="display:flex;align-items:center;gap:10px;flex-shrink:0">
+            <button id="authCopyDetectedBtn" type="button" class="text-action" style="color:var(--accent);font-weight:600">Копировать ID</button>
+            <button id="authUseDetectedBtn" type="button" class="text-action" style="color:var(--accent);font-weight:600">Подставить</button>
+          </div>
         </div>
         <div>
           <label class="field-label" for="authIdInput">Telegram ID</label>
@@ -1574,7 +1577,7 @@
   ],
   "groups": [
     {
-      "id": "main",
+      "id": "11004126",
       "name": "11004126",
       "subjects": [
         {
@@ -2161,7 +2164,7 @@
   ]
 }</script>
     <script id="embedded-profiles" type="application/json">{
-  "_comment": "role: \"admin\" или \"user\". group_id: \"main\" (группа 11004126) или id доп. группы. subgroup: \"1\", \"2\" или \"all\".",
+  "_comment": "role: \"admin\" или \"user\". group_id: \"11004126\" или id доп. группы. subgroup: \"1\", \"2\" или \"all\".",
   "profiles": []
 }</script>
     <script>
@@ -2302,15 +2305,29 @@
           return [];
         })();
 
+        function getMainGroupId() {
+          return String((cfg.group && cfg.group.group_name) || "11004126").trim() || "11004126";
+        }
+
+        function normalizeGroupId(id) {
+          const clean = String(id || "").trim();
+          const mainId = getMainGroupId();
+          if (!clean || clean === "main") return mainId;
+          return clean;
+        }
+
         function getAllGroups() {
+          const mainId = getMainGroupId();
           const mainGroup = {
-            id: "main",
-            name: (cfg.group && cfg.group.group_name) || "11004126",
+            id: mainId,
+            name: mainId,
             subjects: cfg.subjects || [],
             lessons: cfg.lessons || [],
           };
           if (Array.isArray(cfg.groups) && cfg.groups.length > 0) {
-            const extras = cfg.groups.filter(function (g) { return g && g.id !== "main"; });
+            const extras = cfg.groups.filter(function (g) {
+              return g && g.id !== mainId && g.id !== "main";
+            });
             return [mainGroup].concat(extras);
           }
           return [mainGroup];
@@ -2362,7 +2379,6 @@
         }
 
         function findProfile() {
-          if (authState && authState.mode === "guest") return null;
           const id = currentLoginId();
           return id ? findProfileById(id) : null;
         }
@@ -2372,7 +2388,8 @@
           const prof = findProfile();
           let grp = safeGet(K_GROUP);
           let sub = safeGet(K_SUB);
-          if (!grp) grp = prof && prof.group_id ? prof.group_id : groups[0].id;
+          if (!grp) grp = prof && prof.group_id ? normalizeGroupId(prof.group_id) : groups[0].id;
+          else grp = normalizeGroupId(grp);
           if (!groups.some(function (g) { return g.id === grp; })) grp = groups[0].id;
           if (!sub) sub = prof && prof.subgroup ? prof.subgroup : "all";
           return { groupId: grp, subgroup: sub };
@@ -3087,22 +3104,45 @@
           renderAll();
         });
 
+        function copyText(text, btn, defaultLabel) {
+          if (!text) return;
+          function markDone() {
+            btn.textContent = "Скопировано";
+            setTimeout(function () { btn.textContent = defaultLabel; }, 1600);
+          }
+          function fallbackCopy() {
+            try {
+              const ta = document.createElement("textarea");
+              ta.value = text;
+              ta.setAttribute("readonly", "");
+              ta.style.position = "fixed";
+              ta.style.opacity = "0";
+              document.body.appendChild(ta);
+              ta.select();
+              document.execCommand("copy");
+              document.body.removeChild(ta);
+              markDone();
+            } catch (_) {}
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(markDone).catch(fallbackCopy);
+          } else {
+            fallbackCopy();
+          }
+        }
+
         document.getElementById("copyIdBtn").addEventListener("click", function () {
           const idToCopy = (authState && authState.mode === "id" && authState.id) || tgUserId;
-          if (!idToCopy) return;
-          const btn = document.getElementById("copyIdBtn");
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(idToCopy).then(function () {
-              btn.textContent = "Скопировано";
-              setTimeout(function () { btn.textContent = "Копировать ID"; }, 1600);
-            }).catch(function () {});
-          }
+          copyText(idToCopy, document.getElementById("copyIdBtn"), "Копировать ID");
         });
 
         document.getElementById("resetToProfileBtn").addEventListener("click", function () {
           const prof = findProfile();
           if (!prof) return;
-          selectedGroupId = prof.group_id || getAllGroups()[0].id;
+          selectedGroupId = normalizeGroupId(prof.group_id);
+          if (!getAllGroups().some(function (g) { return g.id === selectedGroupId; })) {
+            selectedGroupId = getAllGroups()[0].id;
+          }
           selectedSub = prof.subgroup || "all";
           safeSet(K_GROUP, selectedGroupId);
           safeSet(K_SUB, selectedSub);
@@ -3133,8 +3173,9 @@
           }
           showAuthError("");
           persistAuth({ mode: "id", id: raw });
-          if (matched.group_id && getAllGroups().some(function (g) { return g.id === matched.group_id; })) {
-            selectedGroupId = matched.group_id;
+          const targetGroup = normalizeGroupId(matched.group_id);
+          if (getAllGroups().some(function (g) { return g.id === targetGroup; })) {
+            selectedGroupId = targetGroup;
             safeSet(K_GROUP, selectedGroupId);
           }
           if (matched.subgroup) {
@@ -3147,6 +3188,9 @@
         document.getElementById("authSubmitBtn").addEventListener("click", tryLoginWithId);
         document.getElementById("authIdInput").addEventListener("keydown", function (e) {
           if (e.key === "Enter") { e.preventDefault(); tryLoginWithId(); }
+        });
+        document.getElementById("authCopyDetectedBtn").addEventListener("click", function () {
+          copyText(tgUserId, document.getElementById("authCopyDetectedBtn"), "Копировать ID");
         });
         document.getElementById("authUseDetectedBtn").addEventListener("click", function () {
           if (!tgUserId) return;
