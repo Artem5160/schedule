@@ -965,10 +965,7 @@
         </div>
         <div id="authDetectedRow" class="auth-detected hidden">
           <span>Твой ID: <code id="authDetectedVal"></code></span>
-          <div style="display:flex;align-items:center;gap:10px;flex-shrink:0">
-            <button id="authCopyDetectedBtn" type="button" class="text-action" style="color:var(--accent);font-weight:600">Копировать ID</button>
-            <button id="authUseDetectedBtn" type="button" class="text-action" style="color:var(--accent);font-weight:600">Подставить</button>
-          </div>
+          <button id="authUseDetectedBtn" type="button" class="text-action" style="color:var(--accent);font-weight:600">Подставить</button>
         </div>
         <div>
           <label class="field-label" for="authIdInput">Telegram ID</label>
@@ -976,6 +973,7 @@
         </div>
         <p id="authError" class="auth-error hidden"></p>
         <button id="authSubmitBtn" type="button" class="primary-btn" style="width:100%">Войти</button>
+        <button id="authCopyDetectedBtn" type="button" class="secondary-btn" style="width:100%">Копировать ID</button>
         <p class="auth-hint">Доступ только по Telegram ID из profiles.json. Узнать свой ID можно командой /id в чате с ботом.</p>
       </div>
     </div>
@@ -3190,7 +3188,14 @@
           if (e.key === "Enter") { e.preventDefault(); tryLoginWithId(); }
         });
         document.getElementById("authCopyDetectedBtn").addEventListener("click", function () {
-          copyText(tgUserId, document.getElementById("authCopyDetectedBtn"), "Копировать ID");
+          const typedId = document.getElementById("authIdInput").value.trim().replace(/\s+/g, "");
+          const idToCopy = tgUserId || typedId;
+          if (!idToCopy) {
+            showAuthError("ID не определился автоматически. Открой окно через кнопку «Расписание» в Telegram или отправь /id боту.");
+            return;
+          }
+          showAuthError("");
+          copyText(idToCopy, document.getElementById("authCopyDetectedBtn"), "Копировать ID");
         });
         document.getElementById("authUseDetectedBtn").addEventListener("click", function () {
           if (!tgUserId) return;
