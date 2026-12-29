@@ -336,14 +336,37 @@
         border-radius: 2px 2px 0 0;
       }
       .day-date {
-        font-family: "JetBrains Mono", monospace;
-        font-size: 10px;
-        line-height: 1.1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        line-height: 1.08;
         color: var(--text-2);
+        margin: 1px 0;
+      }
+      .day-num {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        font-weight: 600;
         font-variant-numeric: tabular-nums;
+      }
+      .day-month {
+        font-family: inherit;
+        font-size: 9px;
+        font-weight: 500;
+        letter-spacing: -0.01em;
+        white-space: nowrap;
       }
       .day-tab.active .day-date {
         color: var(--accent);
+      }
+      .day-news-dot {
+        position: absolute;
+        top: 6px;
+        right: 9px;
+        width: 5px;
+        height: 5px;
+        border-radius: 999px;
+        background: var(--accent);
       }
       .day-count {
         font-family: "JetBrains Mono", monospace;
@@ -598,6 +621,90 @@
       }
       .note-subj { font-size: 13.5px; font-weight: 600; color: var(--text); margin-top: 1px; }
       .note-text { font-size: 12.5px; color: var(--text-2); margin-top: 2px; }
+
+      /* News */
+      .day-news-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .day-news-card {
+        background: var(--accent-soft);
+        border: 1px solid var(--accent-border);
+        border-radius: 12px;
+        padding: 11px 13px;
+      }
+      .news-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .news-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 13px 14px;
+        box-shadow: var(--shadow-sm);
+      }
+      .news-card.past { opacity: 0.65; }
+      .news-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px 10px;
+        margin-bottom: 5px;
+      }
+      .news-event {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--accent);
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+      }
+      .news-added {
+        font-size: 11px;
+        color: var(--text-3);
+      }
+      .news-subj {
+        font-size: 11.5px;
+        font-weight: 600;
+        color: var(--text-2);
+        margin-bottom: 2px;
+      }
+      .news-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--text);
+        line-height: 1.3;
+      }
+      .news-text {
+        font-size: 13px;
+        color: var(--text-2);
+        margin-top: 3px;
+        line-height: 1.45;
+        white-space: pre-line;
+      }
+      .news-actions {
+        margin-top: 9px;
+      }
+      .news-link-btn {
+        border: 1px solid var(--border);
+        background: var(--surface-2);
+        color: var(--text-2);
+        border-radius: 7px;
+        padding: 4px 10px;
+        font-family: inherit;
+        font-size: 11.5px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .news-link-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
       .del-btn {
         border: 0;
         background: transparent;
@@ -638,7 +745,7 @@
         width: 100%;
         max-width: 560px;
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(4, 1fr);
         gap: 4px;
       }
       .nav-btn {
@@ -844,7 +951,14 @@
         </div>
 
         <nav id="dayTabs" class="day-tabs" aria-label="Дни недели"></nav>
+        <section id="dayNewsBox" class="day-news-list hidden" aria-label="Новости на выбранную дату"></section>
         <section id="lessonsList" class="surface"></section>
+      </section>
+
+      <!-- Новости -->
+      <section id="viewNews" class="hidden">
+        <section id="newsList" class="news-list"></section>
+        <p class="hint">Общие объявления группы. Каждая новость также отображается на своей дате во вкладке «Пары».</p>
       </section>
 
       <!-- Оценки -->
@@ -888,6 +1002,13 @@
             <line x1="3" y1="10" x2="21" y2="10"></line>
           </svg>
           Пары
+        </button>
+        <button id="navNews" type="button" class="nav-btn">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 11l18-5v12L3 14v-3z"></path>
+            <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"></path>
+          </svg>
+          Новости
         </button>
         <button id="navGrades" type="button" class="nav-btn">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -959,6 +1080,8 @@
     "empty_day_message": "Занятий на этот день нет."
   },
   "_note_lessons": "day: mon/tue/wed/thu/fri/sat/sun. week: odd (1 нед), even (2 нед), all (каждую). subgroup: 1, 2 или all. type: lecture/practice/lab/seminar/oiz/other. Поля subjects и lessons в корне используются основной группой 11004126, а дополнительные группы (например, 11004226) добавляются в массив groups ниже. О массивах: https://developer.mozilla.org/ru/docs/Web/JavaScript/Reference/Global_Objects/Array",
+  "_note_news": "Общие новости/объявления группы (видны всем во вкладке «Новости» и на указанной дате в «Парах»). Пример объекта: { \"id\": \"news-1\", \"date\": \"2027-01-30\", \"created_at\": \"2026-12-29\", \"subject\": \"Математика\", \"title\": \"Контрольная\", \"text\": \"Принести тетрадь\" }. date — дата события, created_at — дата добавления.",
+  "news": [],
   "subjects": [
     {
       "name": "Математика",
@@ -2124,7 +2247,8 @@
           "room": "Корпус 8, ауд. 4П",
           "teacher": "доц. Малышкина Ю.С"
         }
-      ]
+      ],
+      "news": []
     }
   ]
 }</script>
@@ -2139,6 +2263,7 @@
         const DAY_SHORT = { mon: "Пн", tue: "Вт", wed: "Ср", thu: "Чт", fri: "Пт", sat: "Сб", sun: "Вс" };
         const DAY_FULL = { mon: "Понедельник", tue: "Вторник", wed: "Среда", thu: "Четверг", fri: "Пятница", sat: "Суббота", sun: "Воскресенье" };
         const MONTH_SHORT = ["янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
+        const MONTH_GEN = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
         const TYPE_LABELS = { lecture: "Лекция", practice: "Практика", lab: "Лаб", seminar: "Семинар", oiz: "ОИЗ", other: "Занятие" };
 
         const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
@@ -2232,6 +2357,12 @@
           const m = Number(p[1]) - 1;
           return Number(p[2]) + " " + (MONTH_SHORT[m] || p[1]);
         }
+        function formatRuDateGen(iso) {
+          const p = String(iso || "").split("-");
+          if (p.length !== 3) return iso;
+          const m = Number(p[1]) - 1;
+          return Number(p[2]) + " " + (MONTH_GEN[m] || p[1]);
+        }
         function jsDayToId(jsDay) {
           return DAY_IDS[(jsDay + 6) % 7];
         }
@@ -2287,6 +2418,7 @@
             name: mainId,
             subjects: cfg.subjects || [],
             lessons: cfg.lessons || [],
+            news: cfg.news || [],
           };
           if (Array.isArray(cfg.groups) && cfg.groups.length > 0) {
             const extras = cfg.groups.filter(function (g) {
@@ -2295,6 +2427,29 @@
             return [mainGroup].concat(extras);
           }
           return [mainGroup];
+        }
+
+        function activeGroupNews() {
+          const grp = activeGroup();
+          const list = Array.isArray(grp.news) ? grp.news : [];
+          return list.filter(function (n) { return n && (n.title || n.text); });
+        }
+
+        function sortedNewsList(items) {
+          return items.slice().sort(function (a, b) {
+            const aHas = Boolean(a.date);
+            const bHas = Boolean(b.date);
+            if (aHas && bHas) {
+              const aUp = a.date >= todayIso;
+              const bUp = b.date >= todayIso;
+              if (aUp && !bUp) return -1;
+              if (!aUp && bUp) return 1;
+              return aUp ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date);
+            }
+            if (aHas) return -1;
+            if (bHas) return 1;
+            return String(b.created_at || "").localeCompare(String(a.created_at || ""));
+          });
         }
 
         function getProfilesList() {
@@ -2491,7 +2646,6 @@
           if (cfg.group && cfg.group.week_mode === "alternating") {
             parts.push(selectedWeek === "odd" ? cfg.group.week_odd_label || "1 неделя" : cfg.group.week_even_label || "2 неделя");
           }
-          if (selectedDate) parts.push(formatRuDate(selectedDate));
           document.getElementById("groupSub").textContent = parts.join(" · ");
         }
 
@@ -2567,8 +2721,12 @@
           return copy;
         }
 
-        function formatDDMM(d) {
-          return String(d.getDate()).padStart(2, "0") + "." + String(d.getMonth() + 1).padStart(2, "0");
+        function getDayNum(d) {
+          return String(d.getDate());
+        }
+
+        function getDayMonth(d) {
+          return MONTH_GEN[d.getMonth()] || "";
         }
 
         function getDisplayedMonday() {
@@ -2601,13 +2759,27 @@
             lbl.textContent = DAY_SHORT[dayId];
             const dt = document.createElement("span");
             dt.className = "day-date";
-            dt.textContent = formatDDMM(cellDate);
+            const dNum = document.createElement("span");
+            dNum.className = "day-num";
+            dNum.textContent = getDayNum(cellDate);
+            const dMonth = document.createElement("span");
+            dMonth.className = "day-month";
+            dMonth.textContent = getDayMonth(cellDate);
+            dt.appendChild(dNum);
+            dt.appendChild(dMonth);
             const cnt = document.createElement("span");
             cnt.className = "day-count";
             cnt.textContent = String(count) + " п.";
+            const hasDayNews = activeGroupNews().some(function (n) { return n.date === cellIso; });
             btn.appendChild(lbl);
             btn.appendChild(dt);
             btn.appendChild(cnt);
+            if (hasDayNews) {
+              const dot = document.createElement("span");
+              dot.className = "day-news-dot";
+              dot.title = "Есть новость на эту дату";
+              btn.appendChild(dot);
+            }
             btn.addEventListener("click", function () {
               selectedDay = dayId;
               selectedDate = cellIso;
@@ -2617,7 +2789,103 @@
           });
         }
 
+        function buildNewsCard(n, className, showOpenDate) {
+          const card = document.createElement("article");
+          const isPast = Boolean(n.date && n.date < todayIso);
+          card.className = className + (isPast && showOpenDate ? " past" : "");
+
+          const meta = document.createElement("div");
+          meta.className = "news-meta";
+          const ev = document.createElement("span");
+          ev.className = "news-event";
+          ev.textContent = n.date ? (showOpenDate ? "На " + formatRuDateGen(n.date) : "Новость на " + formatRuDateGen(n.date)) : "Новость";
+          meta.appendChild(ev);
+
+          if (n.created_at) {
+            const added = document.createElement("span");
+            added.className = "news-added";
+            added.textContent = "Добавлено " + formatRuDate(n.created_at);
+            meta.appendChild(added);
+          }
+          card.appendChild(meta);
+
+          if (n.subject) {
+            const subj = document.createElement("div");
+            subj.className = "news-subj";
+            subj.textContent = n.subject;
+            card.appendChild(subj);
+          }
+          if (n.title) {
+            const t = document.createElement("div");
+            t.className = "news-title";
+            t.textContent = n.title;
+            card.appendChild(t);
+          }
+          if (n.text) {
+            const body = document.createElement("div");
+            body.className = "news-text";
+            body.textContent = n.text;
+            card.appendChild(body);
+          }
+          if (showOpenDate && n.date) {
+            const actions = document.createElement("div");
+            actions.className = "news-actions";
+            const openBtn = document.createElement("button");
+            openBtn.type = "button";
+            openBtn.className = "news-link-btn";
+            openBtn.textContent = "Открыть дату в расписании";
+            openBtn.addEventListener("click", function () {
+              selectedDate = n.date;
+              const p = n.date.split("-").map(Number);
+              if (p[0] && p[1] && p[2]) {
+                const target = new Date(p[0], p[1] - 1, p[2]);
+                const d = jsDayToId(target.getDay());
+                selectedDay = d === "sun" ? "mon" : d;
+                selectedWeek = getWeekKind(n.date, cfg.group && cfg.group.anchor_monday_iso);
+              }
+              activeTab = "schedule";
+              renderAll();
+            });
+            actions.appendChild(openBtn);
+            card.appendChild(actions);
+          }
+          return card;
+        }
+
+        function renderNews() {
+          const box = document.getElementById("newsList");
+          box.textContent = "";
+          const items = sortedNewsList(activeGroupNews());
+          if (!items.length) {
+            const emptyWrap = document.createElement("div");
+            emptyWrap.className = "surface";
+            const empty = document.createElement("div");
+            empty.className = "empty-state";
+            empty.textContent = "Пока новостей нет. Объявления из schedule.json появятся здесь и на указанной дате.";
+            emptyWrap.appendChild(empty);
+            box.appendChild(emptyWrap);
+            return;
+          }
+          items.forEach(function (n) {
+            box.appendChild(buildNewsCard(n, "news-card", true));
+          });
+        }
+
         function renderLessons() {
+          const newsBox = document.getElementById("dayNewsBox");
+          newsBox.textContent = "";
+          const dayNews = selectedDate
+            ? activeGroupNews().filter(function (n) { return n.date === selectedDate; })
+            : [];
+          if (dayNews.length > 0) {
+            newsBox.classList.remove("hidden");
+            dayNews.forEach(function (n) {
+              newsBox.appendChild(buildNewsCard(n, "day-news-card", false));
+            });
+          } else {
+            newsBox.classList.add("hidden");
+          }
+
           const box = document.getElementById("lessonsList");
           box.textContent = "";
           const items = filteredLessons(selectedDay, selectedWeek, selectedSub);
@@ -2938,12 +3206,15 @@
           renderControls();
           renderDayTabs();
           renderLessons();
+          renderNews();
           renderGrades();
           renderNotes();
           document.getElementById("viewSchedule").classList.toggle("hidden", activeTab !== "schedule");
+          document.getElementById("viewNews").classList.toggle("hidden", activeTab !== "news");
           document.getElementById("viewGrades").classList.toggle("hidden", activeTab !== "grades");
           document.getElementById("viewNotes").classList.toggle("hidden", activeTab !== "notes");
           document.getElementById("navSchedule").classList.toggle("active", activeTab === "schedule");
+          document.getElementById("navNews").classList.toggle("active", activeTab === "news");
           document.getElementById("navGrades").classList.toggle("active", activeTab === "grades");
           document.getElementById("navNotes").classList.toggle("active", activeTab === "notes");
         }
@@ -3093,6 +3364,7 @@
         });
 
         document.getElementById("navSchedule").addEventListener("click", function () { activeTab = "schedule"; renderAll(); });
+        document.getElementById("navNews").addEventListener("click", function () { activeTab = "news"; renderAll(); });
         document.getElementById("navGrades").addEventListener("click", function () { activeTab = "grades"; renderAll(); });
         document.getElementById("navNotes").addEventListener("click", function () { activeTab = "notes"; renderAll(); });
 

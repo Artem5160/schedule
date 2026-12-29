@@ -16,6 +16,8 @@
     "empty_day_message": "Занятий на этот день нет."
   },
   "_note_lessons": "day: mon/tue/wed/thu/fri/sat/sun. week: odd (1 нед), even (2 нед), all (каждую). subgroup: 1, 2 или all. type: lecture/practice/lab/seminar/oiz/other. Поля subjects и lessons в корне используются основной группой 11004126, а дополнительные группы (например, 11004226) добавляются в массив groups ниже. О массивах: https://developer.mozilla.org/ru/docs/Web/JavaScript/Reference/Global_Objects/Array",
+  "_note_news": "Общие новости/объявления группы (видны всем во вкладке «Новости» и на указанной дате в «Парах»). Пример объекта: { \"id\": \"news-1\", \"date\": \"2027-01-30\", \"created_at\": \"2026-12-29\", \"subject\": \"Математика\", \"title\": \"Контрольная\", \"text\": \"Принести тетрадь\" }. date — дата события, created_at — дата добавления.",
+  "news": [],
   "subjects": [
     {
       "name": "Математика",
@@ -246,17 +248,17 @@
       "teacher": "доц. Щавлинский Н.Б"
     },
     {
-        "id": "w1-fri-1",
-        "day": "fri",
-        "week": "odd",
-        "subgroup": "all",
-        "slot_number": 1,
-        "start": "12:00",
-        "end": "13:35",
-        "subject": "Начертательная геометрия и инженерная графика",
-        "type": "practice",
-        "room": "Корпус 8, ауд. 522",
-        "teacher": "ст.пр. Телеш Е.А"
+      "id": "w1-fri-1",
+      "day": "fri",
+      "week": "odd",
+      "subgroup": "all",
+      "slot_number": 1,
+      "start": "12:00",
+      "end": "13:35",
+      "subject": "Начертательная геометрия",
+      "type": "practice",
+      "room": "Корпус 8, ауд. 522",
+      "teacher": ""
     },
     {
       "id": "w1-fri-2",
@@ -1181,7 +1183,8 @@
           "room": "Корпус 8, ауд. 4П",
           "teacher": "доц. Малышкина Ю.С"
         }
-      ]
+      ],
+      "news": []
     }
   ]
 }
