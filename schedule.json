@@ -1,4 +1,5 @@
 {
+  "_note": "В JSON нельзя писать комментарии через // и ставить лишнюю запятую в конце списка. Подсказки хранятся в полях \"_note\" — Mini App их игнорирует. Документация JSON: https://developer.mozilla.org/ru/docs/Learn_web_development/Core/Scripting/JSON",
   "group": {
     "_note_week_mode": "\"alternating\" = 2 чередующиеся недели (1 и 2), \"single\" = одна постоянная неделя. Anchor_monday_iso — понедельник 1-й недели (YYYY-MM-DD).",
     "_note_use_subgroups": "true (логическое значение Boolean: да) — показывает фильтр подгрупп 1/2 в расписании; false (нет) — скрывает его. О Boolean в JSON: https://developer.mozilla.org/ru/docs/Web/JavaScript/Reference/Global_Objects/JSON",
@@ -245,17 +246,17 @@
       "teacher": "доц. Щавлинский Н.Б"
     },
     {
-      "id": "w1-fri-1",
-      "day": "fri",
-      "week": "odd",
-      "subgroup": "all",
-      "slot_number": 1,
-      "start": "12:00",
-      "end": "13:35",
-      "subject": "Начертательная геометрия",
-      "type": "practice",
-      "room": "Корпус 8, ауд. 522",
-      "teacher": ""
+        "id": "w1-fri-1",
+        "day": "fri",
+        "week": "odd",
+        "subgroup": "all",
+        "slot_number": 1,
+        "start": "12:00",
+        "end": "13:35",
+        "subject": "Начертательная геометрия и инженерная графика",
+        "type": "practice",
+        "room": "Корпус 8, ауд. 522",
+        "teacher": "ст.пр. Телеш Е.А"
     },
     {
       "id": "w1-fri-2",

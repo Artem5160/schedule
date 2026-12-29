@@ -1,23 +1,5 @@
 {
-  "_comment": "group_id: \"11004126\" или id доп. группы. subgroup: \"1\", \"2\" или \"all\".",
-  "profiles": [
-    {
-      "_note": "Асанович Артемий(я)",
-      "id": "5060968443",
-      "group_id": "11004126",
-      "subgroup": "1"
-    },
-    {
-      "_note": "Пекарь Никита",
-      "id": "1019327191",
-      "group_id": "11004126",
-      "subgroup": "2"
-    },
-    {
-      "_note": "Гаврилов Марат",
-      "id": "5420460248",
-      "group_id": "11004126",
-      "subgroup": "2"
-    }
-  ]
+  "_note": "В JSON запрещены комментарии через // — для имён и заметок используй поле \"_note\": \"Имя\". id пишется в кавычках (строка, иначе GitHub/JSON может исказить большие числа). Документация JSON: https://developer.mozilla.org/ru/docs/Learn_web_development/Core/Scripting/JSON",
+  "_note_fields": "group_id: \"11004126\" или точный id доп. группы из schedule.json -> groups[]. subgroup: \"1\", \"2\" или \"all\".",
+  "profiles": []
 }
