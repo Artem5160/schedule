@@ -926,6 +926,7 @@
           <h2 id="authTitle" class="auth-title">Вход в расписание</h2>
           <p id="authSub" class="auth-sub">Введи свой Telegram ID один раз — вход сохранится автоматически и не будет вылетать.</p>
         </div>
+        <button id="authCopyDetectedBtn" type="button" class="secondary-btn" style="width:100%">Копировать ID</button>
         <div id="authDetectedRow" class="auth-detected hidden">
           <span>Твой ID: <code id="authDetectedVal"></code></span>
           <button id="authUseDetectedBtn" type="button" class="text-action" style="color:var(--accent);font-weight:600">Подставить</button>
@@ -936,13 +937,15 @@
         </div>
         <p id="authError" class="auth-error hidden"></p>
         <button id="authSubmitBtn" type="button" class="primary-btn" style="width:100%">Войти</button>
-        <button id="authCopyDetectedBtn" type="button" class="secondary-btn" style="width:100%">Копировать ID</button>
         <p class="auth-hint">Доступ только по Telegram ID из profiles.json. Узнать свой ID можно командой /id в чате с ботом.</p>
       </div>
     </div>
 
     <script id="embedded-schedule" type="application/json">{
+  "_note": "В JSON нельзя писать комментарии через // и ставить лишнюю запятую в конце списка. Подсказки хранятся в полях \"_note\" — Mini App их игнорирует. Документация JSON: https://developer.mozilla.org/ru/docs/Learn_web_development/Core/Scripting/JSON",
   "group": {
+    "_note_week_mode": "\"alternating\" = 2 чередующиеся недели (1 и 2), \"single\" = одна постоянная неделя. Anchor_monday_iso — понедельник 1-й недели (YYYY-MM-DD).",
+    "_note_use_subgroups": "true (логическое значение Boolean: да) — показывает фильтр подгрупп 1/2 в расписании; false (нет) — скрывает его. О Boolean в JSON: https://developer.mozilla.org/ru/docs/Web/JavaScript/Reference/Global_Objects/JSON",
     "group_name": "11004126",
     "week_mode": "alternating",
     "week_odd_label": "1 неделя",
@@ -955,6 +958,7 @@
     },
     "empty_day_message": "Занятий на этот день нет."
   },
+  "_note_lessons": "day: mon/tue/wed/thu/fri/sat/sun. week: odd (1 нед), even (2 нед), all (каждую). subgroup: 1, 2 или all. type: lecture/practice/lab/seminar/oiz/other. Поля subjects и lessons в корне используются основной группой 11004126, а дополнительные группы (например, 11004226) добавляются в массив groups ниже. О массивах: https://developer.mozilla.org/ru/docs/Web/JavaScript/Reference/Global_Objects/Array",
   "subjects": [
     {
       "name": "Математика",
@@ -2125,7 +2129,8 @@
   ]
 }</script>
     <script id="embedded-profiles" type="application/json">{
-  "_comment": "group_id: \"11004126\" или id доп. группы. subgroup: \"1\", \"2\" или \"all\".",
+  "_note": "В JSON запрещены комментарии через // — для имён и заметок используй поле \"_note\": \"Имя\". id пишется в кавычках (строка, иначе GitHub/JSON может исказить большие числа). Документация JSON: https://developer.mozilla.org/ru/docs/Learn_web_development/Core/Scripting/JSON",
+  "_note_fields": "group_id: \"11004126\" или точный id доп. группы из schedule.json -\u003e groups[]. subgroup: \"1\", \"2\" или \"all\".",
   "profiles": []
 }</script>
     <script>
